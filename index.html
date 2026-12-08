@@ -1,0 +1,3545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="description" content="Ứng dụng Pomodoro hỗ trợ học tập tập trung với quản lý chủ đề, nhiệm vụ và nhạc nền YouTube." />
+    <title>Pomodoro Study App</title>
+    <style>
+    /* =============================================
+       POMODORO STUDY APP — STUDIO FOCUS EDITION
+       ============================================= */
+    :root {
+      --bg: #0b0e18;
+      --panel: #131726;
+      --panel-rgb: 19, 23, 38;
+      --muted: #222840;
+      --text: #f3f5fc;
+      --sub: #a9b4d4;
+      --acc: #526dff;
+      --acc-rgb: 82, 109, 255;
+      --acc-2: #1ec997;
+      --warn: #b45309;
+      --danger: #be123c;
+      --warn-text: #fbbf24;
+      --danger-text: #fb7185;
+      --surface-subtle: rgba(255, 255, 255, 0.045);
+      --surface-hover: rgba(255, 255, 255, 0.085);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.17);
+      --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+      --overlay-shadow: 0 18px 48px rgba(0, 0, 0, 0.48), 0 4px 14px rgba(0, 0, 0, 0.28);
+      --radius: 16px;
+      --panel-opacity: 0.82;
+      --overlay-opacity: 0.94;
+    }
+
+    [data-theme='light'] {
+      --bg: #f6f2eb; --panel: #ffffff; --panel-rgb: 255, 255, 255; --muted: #e6ddd2;
+      --text: #272320; --sub: #655c54; --acc: #9b5e2e; --acc-rgb: 155, 94, 46;
+      --acc-2: #2f7d57; --warn: #b45309; --danger: #be123c;
+      --warn-text: #b45309; --danger-text: #be123c;
+      --surface-subtle: rgba(0, 0, 0, 0.035);
+      --surface-hover: rgba(0, 0, 0, 0.07);
+      --border-subtle: rgba(0, 0, 0, 0.09);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.07), 0 1px 4px rgba(0, 0, 0, 0.05);
+      --overlay-shadow: 0 16px 42px rgba(24, 18, 14, 0.18), 0 4px 12px rgba(24, 18, 14, 0.10);
+      --bg-image: none;
+    }
+
+    [data-theme='pastel'] {
+      --bg: #faeaec; --panel: #fff8f9; --panel-rgb: 255, 248, 249; --muted: #f2d3da;
+      --text: #382e39; --sub: #6e5b6f; --acc: #a64d5c; --acc-rgb: 166, 77, 92;
+      --acc-2: #237480; --warn: #b45309; --danger: #be123c;
+      --warn-text: #b45309; --danger-text: #be123c;
+      --surface-subtle: rgba(0, 0, 0, 0.035);
+      --surface-hover: rgba(0, 0, 0, 0.065);
+      --border-subtle: rgba(0, 0, 0, 0.09);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      --shadow: 0 6px 24px rgba(160, 100, 115, 0.14);
+      --overlay-shadow: 0 16px 42px rgba(24, 18, 14, 0.18), 0 4px 12px rgba(24, 18, 14, 0.10);
+      --bg-image: none;
+    }
+
+    [data-theme='lofi'] {
+      --bg: #1e1d2b; --panel: #2b293d; --panel-rgb: 43, 41, 61; --muted: #3d3a54;
+      --text: #f0eefc; --sub: #b5b1d1; --acc: #d95d39; --acc-rgb: 217, 93, 57;
+      --acc-2: #38bdf8; --warn: #b45309; --danger: #be123c;
+      --bg-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4MDAnIGhlaWdodD0nNjAwJz48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9J2cnIHgxPScwJyB5MT0nMCcgeDI9JzEnIHkyPScxJz48c3RvcCBvZmZzZXQ9JzAlJyBzdG9wLWNvbG9yPScjMmEyYTNlJy8+PHN0b3Agb2Zmc2V0PScxMDAlJyBzdG9wLWNvbG9yPScjM2MzYzUyJy8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0ndXJsKCNnKScvPjwvc3ZnPg==');
+    }
+
+    [data-theme='space'] {
+      --bg: #05070e; --panel: #111626; --panel-rgb: 17, 22, 38; --muted: #202a45;
+      --text: #eef4ff; --sub: #9fb0d4; --acc: #0284c7; --acc-rgb: 2, 132, 199;
+      --acc-2: #22c55e; --warn: #b45309; --danger: #be123c;
+      --bg-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4MDAnIGhlaWdodD0nNjAwJz48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9J2cnIGN4PSc1MCUnIGN5PSc0MCUnIHI9JzcwJSc+PHN0b3Agb2Zmc2V0PScwJScgc3RvcC1jb2xvcj0nIzBiMGIxYScvPjxzdG9wIG9mZnNldD0nMTAwJScgc3RvcC1jb2xvcj0nIzAwMDAwMCcvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIGZpbGw9J3VybCgjZyknLz48L3N2Zz4=');
+    }
+
+    ::selection { background: rgba(var(--acc-rgb), 0.35); color: var(--text); }
+    *:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 6px; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; overflow-x: hidden; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI Variable', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-image, radial-gradient(1200px 800px at 10% -10%, #1d2552 0%, #0b0e18 55%, #070911 100%));
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: var(--text);
+      caret-color: var(--acc);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--acc); }
+
+    .app { display: flex; height: 100dvh; overflow: hidden; }
+
+    /* Sidebar Navigation */
+    .app-nav {
+      width: 60px;
+      flex-shrink: 0;
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 100;
+      border-right: 1px solid var(--border-subtle);
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--sub);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color .16s ease, color .16s ease, transform .12s ease;
+      position: relative;
+    }
+    .nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-btn:active { transform: scale(0.95); }
+    .nav-btn.active { background: var(--acc); color: #fff; box-shadow: 0 4px 12px rgba(var(--acc-rgb), 0.35); }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn .tooltip {
+      display: none;
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .15s ease;
+      pointer-events: none;
+      z-index: 2500;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-btn .tooltip { display: block; }
+      .nav-btn:hover .tooltip { opacity: 1; visibility: visible; }
+    }
+
+    /* Main Content & Studio Focus 2-Column Shell */
+    .app-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px 22px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .view { display: none; }
+    .view.active { display: grid; gap: 18px; animation: fadeIn .18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (min-width: 960px) {
+      #view-timer.active {
+        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+        align-items: stretch;
+        flex: 1;
+        min-height: 0;
+      }
+    }
+    @media (min-width: 1080px) {
+      #view-stats.active {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        align-items: start;
+      }
+    }
+
+    /* Base Workspace Surfaces (follow user's --panel-opacity) */
+    .app-nav, .panel-bg, .draggable-timer {
+      background: rgba(var(--panel-rgb), var(--panel-opacity));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .panel-bg, .draggable-timer {
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--highlight-top), var(--shadow);
+    }
+
+    /* Elevated Floating Overlays (always high opacity >= 94% so underlying panel text never bleeds through) */
+    .modal-card, .yt-quick-popover, .yt-quick-popover.panel-bg,
+    .nav-btn .tooltip, .sound-permission-bar, .toast,
+    #youtube-player-dock.yt-dock-visible {
+      background: rgba(var(--panel-rgb), var(--overlay-opacity));
+      backdrop-filter: blur(22px) saturate(125%);
+      -webkit-backdrop-filter: blur(22px) saturate(125%);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--highlight-top), var(--overlay-shadow);
+    }
+
+    /* Header */
+    header.app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 0;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2000;
+    }
+    .brand-title { white-space: nowrap; flex-shrink: 0; font-size: 15px; letter-spacing: -0.01em; }
+    header .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(var(--panel-rgb), 0.48);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .badge-btn {
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .badge-btn:hover { background: rgba(var(--acc-rgb), 0.18); border-color: var(--acc); color: var(--text); }
+
+    /* Buttons (GPU-friendly transitions, calm hierarchy, WCAG AA contrast) */
+    .btn {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background-color .15s ease, border-color .15s ease, transform .12s ease, opacity .15s ease;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { cursor: not-allowed; opacity: 0.5; }
+    .btn.ghost { background: transparent; border: 1px solid var(--border-subtle); }
+    .btn.ghost:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn.acc { background: var(--acc); border-color: transparent; color: #fff; box-shadow: 0 3px 12px rgba(var(--acc-rgb), 0.3); }
+    .btn.acc:hover { filter: brightness(1.08); background: var(--acc); }
+    .btn.warn { background: var(--warn); border-color: transparent; color: #fff; }
+    .btn.danger { background: var(--danger); border-color: transparent; color: #fff; }
+    .btn.soft-warn { background: rgba(217, 119, 6, 0.22); border-color: rgba(217, 119, 6, 0.42); color: #fcd34d; }
+    .btn.soft-warn:hover { background: rgba(217, 119, 6, 0.32); }
+    .btn.soft-danger { background: rgba(225, 29, 72, 0.20); border-color: rgba(225, 29, 72, 0.38); color: #fda4af; }
+    .btn.soft-danger:hover { background: rgba(225, 29, 72, 0.30); }
+    [data-theme='light'] .btn.soft-warn, [data-theme='pastel'] .btn.soft-warn {
+      background: rgba(180, 83, 9, 0.16); border-color: rgba(180, 83, 9, 0.36); color: #78350f;
+    }
+    [data-theme='light'] .btn.soft-danger, [data-theme='pastel'] .btn.soft-danger {
+      background: rgba(190, 18, 60, 0.14); border-color: rgba(190, 18, 60, 0.34); color: #881337;
+    }
+    .btn.small { padding: 6px 11px; font-size: 13px; border-radius: 9px; }
+    .btn > svg { width: 16px; height: 16px; stroke-width: 2.3px; }
+    header.app-header .actions #btnFullscreen { background: transparent; border-color: transparent; }
+    header.app-header .actions #btnFullscreen:hover { background: var(--surface-hover); }
+
+    /* Timer Panel */
+    .panel { border-radius: var(--radius); padding: 20px 22px; }
+    .timer-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 0;
+    }
+    .timer-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .presets {
+      display: inline-flex; gap: 4px; flex-wrap: wrap;
+      padding: 4px; border-radius: 12px;
+      background: rgba(var(--panel-rgb), 0.52);
+      border: 1px solid var(--border-strong);
+    }
+    .presets .btn { border: none; box-shadow: none; }
+    .presets .btn.ghost { background: transparent; color: var(--text); opacity: 0.78; }
+    .presets .btn.ghost:hover { opacity: 1; color: var(--text); background: var(--surface-hover); }
+    .timer {
+      display: grid; gap: 10px; grid-template-columns: 1fr;
+      align-items: center; text-align: center; justify-items: center;
+      margin: auto 0;
+    }
+    .timer-panel .tiny { color: var(--text); opacity: 0.76; }
+    .big-time {
+      position: relative;
+      z-index: 1;
+      font-size: calc(var(--timer-size) * 0.225);
+      letter-spacing: 0.4px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+      max-width: 80%;
+      text-align: center;
+    }
+    .big-time.long-time {
+      font-size: calc(var(--timer-size) * 0.185);
+    }
+    .state { font-weight: 700; letter-spacing: .6px; }
+    .state.work { color: var(--acc-2); border-color: rgba(30, 201, 151, 0.35); }
+    .state.break { color: #fbbf24; border-color: rgba(217, 119, 6, 0.4); }
+    .state.long { color: #fda4af; border-color: rgba(225, 29, 72, 0.4); }
+    [data-theme='light'] .state.break, [data-theme='pastel'] .state.break { color: #92400e; }
+    [data-theme='light'] .state.long, [data-theme='pastel'] .state.long { color: #9f1239; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 2px; }
+    #btnStart { padding: 11px 24px; font-size: 15px; }
+    #btnPause, #btnResume, #btnFinishFlow { padding: 11px 22px; font-size: 15px; }
+
+    .timer-circle-container {
+      --timer-size: clamp(204px, min(33vh, 27vw), 276px);
+      position: relative;
+      width: var(--timer-size);
+      height: var(--timer-size);
+      margin: 4px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .timer-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .timer-circle-bg, .timer-circle-progress { fill: none; }
+    .timer-circle-bg { stroke: var(--muted); stroke-width: 6; opacity: 0.85; }
+    .timer-circle-progress { stroke: var(--acc); stroke-width: 6.5; stroke-linecap: round; transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease; }
+    @keyframes flash { 0%, 100% { box-shadow: 0 0 8px 2px transparent; } 50% { box-shadow: 0 0 22px 6px rgba(var(--acc-rgb), 0.45); } }
+    .timer-circle-container.finished { animation: flash 0.9s ease-out; }
+
+    /* Settings Tabs & Redesigned Tasks Panel */
+    .tab-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+    .tab-btn { background: transparent; border: none; color: var(--sub); padding: 8px 16px; cursor: pointer; border-bottom: 2px solid transparent; transition: color .15s ease, border-color .15s ease; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--acc); border-bottom-color: var(--acc); }
+    .settings-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 2px; }
+    .tab-content { display: none; padding-top: 4px; }
+    .tab-content.active { animation: fadeIn 0.18s ease-out; display: block; }
+    #settings-timer.tab-content.active,
+    #settings-ui.tab-content.active,
+    #settings-data.tab-content.active { display: flex; }
+
+    .tasks-panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .tasks-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tasks-header h4 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+    .tasks-header-actions { display: flex; align-items: center; gap: 8px; }
+    .tasks-progress-track {
+      width: 100%; height: 4px; border-radius: 999px;
+      background: var(--surface-subtle); overflow: hidden; flex-shrink: 0;
+    }
+    .tasks-progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--acc), var(--acc-2));
+      transition: width 0.25s ease;
+    }
+    .task-input-group {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 6px 5px 12px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+    }
+    .task-input-group:focus-within {
+      border-color: var(--acc);
+      background: var(--surface-hover);
+      box-shadow: 0 0 0 3px rgba(var(--acc-rgb), 0.18);
+    }
+    .task-input-group input[type="text"] {
+      flex: 1; min-width: 0; border: none !important; background: transparent !important;
+      padding: 6px 0 !important; font-size: 14px; color: var(--text); box-shadow: none !important;
+    }
+    .task-input-group input[type="text"]:focus { outline: none; }
+    .task-input-group button { flex: 0 0 auto; white-space: nowrap; }
+
+    .task-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; overflow-y: auto; }
+    .task-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 11px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      transition: background-color .15s ease, border-color .15s ease;
+    }
+    .task-item:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .task-check {
+      appearance: none; -webkit-appearance: none;
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--sub); background: transparent;
+      cursor: pointer; flex-shrink: 0; position: relative;
+      transition: background-color .15s ease, border-color .15s ease, transform .12s ease;
+    }
+    .task-check:hover { border-color: var(--acc-2); transform: scale(1.06); }
+    .task-check:checked { background: var(--acc-2); border-color: var(--acc-2); }
+    .task-check:checked::after {
+      content: '✓'; position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #05221a; font-size: 12px; font-weight: 800; line-height: 1;
+    }
+    [data-theme='light'] .task-check:checked::after, [data-theme='pastel'] .task-check:checked::after { color: #fff; }
+    .task-text { flex: 1; min-width: 0; word-break: break-word; overflow-wrap: break-word; font-size: 14px; cursor: pointer; }
+    .task-item.completed .task-text { text-decoration: line-through; opacity: 0.58; }
+    .task-del-btn {
+      background: transparent; border: none; color: var(--sub);
+      width: 26px; height: 26px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; opacity: 0.45; transition: opacity .15s ease, background-color .15s ease, color .15s ease;
+      flex-shrink: 0; font-size: 14px;
+    }
+    .task-item:hover .task-del-btn, .task-del-btn:focus-visible { opacity: 1; }
+    .task-del-btn:hover { background: rgba(190, 18, 60, 0.18); color: #fda4af; opacity: 1; }
+    [data-theme='light'] .task-del-btn:hover, [data-theme='pastel'] .task-del-btn:hover { color: var(--danger); background: rgba(190, 18, 60, 0.12); }
+    .tasks-empty { text-align: center; padding: 18px 8px; color: var(--sub); font-size: 13px; }
+
+    /* Flat Topics View */
+    #view-topics { grid-template-columns: 1fr; }
+    .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+    .topic-card {
+      border-radius: 13px; padding: 13px 15px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      cursor: pointer; transition: transform .15s ease, border-color .15s ease, background-color .15s ease;
+    }
+    .topic-card:hover { transform: translateY(-2px); background: var(--surface-hover); border-color: rgba(var(--acc-rgb), 0.55); }
+    .topic-card.active {
+      border-color: var(--acc);
+      background: rgba(var(--acc-rgb), 0.12);
+      box-shadow: 0 0 0 1px var(--acc);
+    }
+    .topic-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .topic-card-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; word-break: break-word; }
+    .topic-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--sub); opacity: 0.5; flex-shrink: 0; }
+    .topic-card.active .topic-dot { background: var(--acc-2); opacity: 1; box-shadow: 0 0 8px var(--acc-2); }
+    .topic-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(var(--acc-rgb), 0.22); color: var(--text); }
+    .topic-pill.active-pill { background: var(--acc-2); color: #05221a; }
+    [data-theme='light'] .topic-pill.active-pill, [data-theme='pastel'] .topic-pill.active-pill { color: #fff; }
+    .topic-card-meta { font-size: 12px; color: var(--sub); }
+    .topic-card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* Stats & Overview View */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+    .stat-card { border-radius: 14px; padding: 12px; text-align: center; background: var(--surface-subtle); border: 1px solid var(--border-subtle); }
+    .stat-card h4 { margin: 4px 0 8px; color: var(--sub); font-weight: 600; font-size: 13px; }
+    .stat-value { font-size: 20px; font-weight: 700; }
+    .tiny { font-size: 12px; color: var(--sub); }
+    .history { display: grid; gap: 8px; max-height: 280px; overflow: auto; padding-right: 4px; }
+    .hist-item { display: grid; grid-template-columns: 1fr; gap: 6px; border-radius: 10px; padding: 10px; background: var(--surface-subtle); border: 1px solid var(--border-subtle); }
+    .hist-item > div { word-break: break-word; overflow-wrap: break-word; }
+    .hist-meta { font-size: 12px; color: var(--sub); }
+    .dashboard-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .dashboard-table th, .dashboard-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+    .dashboard-table th { color: var(--sub); font-size: 13px; white-space: nowrap; }
+    .dashboard-table tbody tr { cursor: pointer; transition: background-color .15s ease; }
+    .dashboard-table tbody tr:hover { background: rgba(var(--acc-rgb), 0.14); }
+
+    /* Inputs & Modals */
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row > * { flex: 1; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px;
+      outline: none;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+      background: var(--surface-hover);
+      border-color: var(--acc);
+    }
+    input[type="range"], input[type="checkbox"] { accent-color: var(--acc); }
+    select option { background: var(--panel); color: var(--text); }
+    textarea { min-height: 80px; resize: vertical; }
+    ::placeholder { color: var(--sub); opacity: 0.75; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 7, 14, 0.62);
+      z-index: 10000;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    [data-theme='light'] .modal, [data-theme='pastel'] .modal {
+      background: rgba(25, 20, 16, 0.42);
+    }
+    .modal.show { display: flex; }
+    .modal-card {
+      position: relative;
+      z-index: 10001;
+      width: min(700px, 94vw);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      animation: modal-in .22s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes modal-in { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .modal-card h3 { margin-top: 0; }
+    .modal-card > h3, .modal-card > .row { flex-shrink: 0; }
+    .modal-card h4 { margin: 0 0 10px; }
+
+    .settings-row-toggle { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 12px; }
+    .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-switch .slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--muted); transition: .25s; border-radius: 24px; }
+    .toggle-switch .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: #fff; transition: .25s; border-radius: 50%; }
+    .toggle-switch input:checked + .slider { background-color: var(--acc-2); }
+    .toggle-switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .footer-note { font-size: 12px; color: var(--sub); margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    /* Toasts & Zen Mode */
+    .toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 12000; pointer-events: none; }
+    .toast { border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); animation: toast-in .25s ease; color: var(--text); }
+    @keyframes toast-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+    .draggable-timer {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 2em;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: move;
+      user-select: none;
+      z-index: 9998;
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    body.bg-view-mode .draggable-timer { opacity: 1; transform: scale(1); pointer-events: auto; }
+    .app-nav, .panel-bg, .app-header .actions > *, .app-header > .row {
+      transition: opacity 0.3s ease, transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    body.bg-view-mode .app-nav,
+    body.bg-view-mode .view.active > .panel-bg { opacity: 0; pointer-events: none; transform: scale(0.98); }
+    body.bg-view-mode .app-header { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; }
+    body.bg-view-mode .app-header .actions > *:not(#btnToggleBg),
+    body.bg-view-mode .app-header > .row { opacity: 0; pointer-events: none; }
+    body.bg-view-mode #btnToggleBg {
+      opacity: 1;
+      pointer-events: auto;
+      background: rgba(var(--panel-rgb), 0.75);
+      border-color: var(--border-strong);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .sound-permission-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 48px;
+      z-index: 9999;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .sound-permission-bar.show { display: flex; }
+    .sound-permission-bar .msg { font-size: 14px; color: var(--text); }
+
+    /* === YouTube Background Player & Quick Controls === */
+    .yt-header-wrap { position: relative; display: inline-flex; align-items: center; gap: 2px; }
+    .yt-play-btn { border-top-right-radius: 4px; border-bottom-right-radius: 4px; max-width: 190px; }
+    .yt-play-btn.is-playing { border-color: rgba(var(--acc-rgb), 0.7); background: rgba(var(--acc-rgb), 0.18); color: var(--text); }
+    .yt-play-btn.is-playing #headerYtIcon { display: inline-block; animation: yt-pulse 1.6s ease-in-out infinite; }
+    @keyframes yt-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: 0.75; } }
+    .yt-header-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; display: inline-block; }
+    .yt-menu-btn { border-top-left-radius: 4px; border-bottom-left-radius: 4px; padding: 6px 8px !important; }
+
+    .yt-quick-popover {
+      position: fixed;
+      top: 72px;
+      left: 72px;
+      width: min(350px, calc(100vw - 24px));
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      z-index: 3000;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .yt-quick-popover.show { display: flex; animation: fadeIn 0.18s ease-out; }
+    .yt-pop-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .yt-now-playing { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--acc-2); font-weight: 500; }
+    .yt-feedback { min-height: 1.2em; line-height: 1.4; margin-top: 2px; }
+    .yt-presets-row {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);
+    }
+    .yt-preset-chip { padding: 4px 8px !important; font-size: 12px !important; border-radius: 999px !important; }
+
+    /* Docked YouTube container: stays off-canvas at >=240x135 when hidden so zero GPU iframe surface paints */
+    #youtube-player-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 76px;
+      width: 280px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+    #youtube-player-dock.yt-dock-hidden {
+      left: -400px;
+      bottom: 16px;
+      width: 240px;
+      height: 135px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+      border: none;
+      box-shadow: none;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    #youtube-player-dock.yt-dock-hidden .yt-dock-bar { display: none; }
+    #youtube-player-dock.yt-dock-visible { left: 76px; bottom: 16px; opacity: 1; pointer-events: auto; z-index: 1500; }
+    .yt-dock-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--text);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    #youtube-player-container { width: 100%; aspect-ratio: 16 / 9; background: transparent; position: relative; overflow: hidden; }
+    #youtube-player-dock.yt-dock-visible #youtube-player-container { background: #000; }
+    #youtube-player-container iframe { width: 100% !important; height: 100% !important; border: 0; display: block; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.08); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--sub); background-clip: content-box; }
+
+    @media (max-height: 680px) and (min-width: 960px) {
+      .timer-panel { overflow-y: auto; padding: 16px 18px; gap: 8px; }
+      .timer-circle-container { --timer-size: clamp(176px, min(30vh, 25vw), 220px); }
+    }
+    @media (max-width: 900px) {
+      .app { flex-direction: column; height: 100dvh; overflow: hidden; }
+      .app-content {
+        order: 1; flex: 1; min-height: 0; max-height: none;
+        overflow-y: auto; overflow-x: hidden; padding: 12px 12px 16px; gap: 12px;
+      }
+      .app-nav {
+        order: 2; flex-shrink: 0;
+        width: 100%; height: 56px; flex-direction: row; justify-content: space-around; align-items: center;
+        border-right: none; border-top: 1px solid var(--border-subtle);
+        padding: 0 8px; gap: 4px;
+      }
+      #btnSettings { margin-top: 0 !important; }
+      .nav-btn .tooltip { display: none !important; }
+      #view-timer.active, #view-stats.active { grid-template-columns: 1fr; flex: initial; }
+      .panel { padding: 16px; }
+      .timer-circle-container { --timer-size: clamp(190px, 46vw, 240px); }
+      .dashboard-table th, .dashboard-table td { padding: 7px 8px; font-size: 13px; }
+      .yt-header-label { display: none; }
+      #youtube-player-dock.yt-dock-visible { left: 12px; bottom: 72px; }
+    }
+    @media (max-width: 480px) {
+      header.app-header { padding: 8px 10px; gap: 8px; }
+      .brand-title { font-size: 14px; }
+      .badge-btn { max-width: 165px; }
+      .timer-panel, .tasks-panel { padding: 14px; gap: 8px; }
+      .presets { width: 100%; justify-content: center; }
+      .presets .btn { padding: 5px 8px; font-size: 12px; }
+      .timer-circle-container { --timer-size: clamp(164px, 48vw, 196px); margin: 2px auto; }
+      .controls { gap: 8px; }
+      #btnStart, #btnPause, #btnResume, #btnFinishFlow { padding: 9px 18px; font-size: 14px; }
+      .topics-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+    </style>
+</head>
+<body data-theme="default">
+  <div class="app" id="app">
+    <nav class="app-nav" aria-label="Điều hướng chính">
+      <button class="nav-btn active" id="navBtnTimer" data-view="timer" aria-label="Đồng hồ">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="tooltip">Đồng hồ</span>
+      </button>
+      <button class="nav-btn" id="navBtnTopics" data-view="topics" aria-label="Chủ đề">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span class="tooltip">Chủ đề</span>
+      </button>
+      <button class="nav-btn" id="navBtnStats" data-view="stats" aria-label="Thống kê">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span class="tooltip">Thống kê</span>
+      </button>
+      <button class="nav-btn" id="btnSettings" style="margin-top: auto;" aria-label="Cài đặt">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1 0-2l.15-.08a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="tooltip">Cài đặt</span>
+      </button>
+    </nav>
+
+    <main class="app-content">
+      <header class="app-header panel-bg">
+        <div class="row" style="gap:10px; align-items:center; flex:0 1 auto; min-width:0;">
+          <strong class="brand-title">🍅 Pomodoro Study</strong>
+          <button type="button" class="badge badge-btn" id="selectedContext" title="Nhấn để chọn hoặc đổi Chủ đề">Chưa chọn Chủ đề</button>
+        </div>
+        <div class="actions">
+          <div class="yt-header-wrap" id="ytHeaderWrap">
+            <button class="btn ghost small yt-play-btn" id="btnHeaderYtToggle" title="Phát / Tạm dừng nhạc nền YouTube">
+              <span id="headerYtIcon">🎵</span>
+              <span id="headerYtLabel" class="yt-header-label">Nhạc nền</span>
+            </button>
+            <button class="btn ghost small yt-menu-btn" id="btnHeaderYtMenu" title="Mở điều khiển nhạc nền YouTube" aria-expanded="false" aria-controls="ytQuickPopover">▾</button>
+            <div class="yt-quick-popover panel-bg" id="ytQuickPopover" role="dialog" aria-label="Điều khiển nhạc nền YouTube">
+              <div class="yt-pop-header">
+                <strong>🎵 Nhạc nền YouTube</strong>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button class="btn small ghost" id="btnToggleYtPreview" type="button" title="Hiện/Ẩn khung video mini">📺 Video</button>
+                  <a class="btn small ghost" id="btnOpenYtExternal" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" title="Mở trên YouTube">↗</a>
+                </div>
+              </div>
+              <div id="ytNowPlaying" class="tiny yt-now-playing">Sẵn sàng phát nhạc nền</div>
+              <div class="row" style="gap:6px; margin-top:6px;">
+                <input type="text" id="quickYtUrl" placeholder="Dán link video hoặc playlist YouTube..." style="flex:1; font-size:13px; padding:7px 10px;" />
+                <button class="btn small acc" id="btnQuickYtApply" type="button" style="flex:0 0 auto;">Tải</button>
+              </div>
+              <div id="quickYtFeedback" class="tiny yt-feedback"></div>
+              <div class="row" style="gap:8px; margin-top:6px; align-items:center;">
+                <button class="btn small acc" id="btnQuickYtToggle" type="button" style="flex:0 0 auto;" title="Phát / Tạm dừng">▶️</button>
+                <button class="btn small ghost" id="btnQuickYtMute" type="button" style="flex:0 0 auto;" title="Tắt / Bật tiếng">🔊</button>
+                <input type="range" id="quickYtVolume" min="0" max="100" step="1" value="80" style="flex:1;" aria-label="Âm lượng nhạc nền" />
+                <span id="quickYtVolText" class="tiny" style="flex:0 0 34px; text-align:right;">80%</span>
+              </div>
+              <div class="yt-presets-row">
+                <span class="tiny" style="flex:0 0 auto;">Gợi ý:</span>
+                <button class="btn small ghost yt-preset-chip" type="button" data-yt-url="https://youtu.be/BYTxPFj44uo">Lofi Chill</button>
+                <button class="btn small ghost yt-preset-chip" type="button" data-yt-url="https://www.youtube.com/watch?v=lTRiuFIWV54">1 A.M Study</button>
+                <button class="btn small ghost yt-preset-chip" type="button" data-yt-url="https://www.youtube.com/watch?v=n61ULEU7CO0">Best Lofi 6h</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn small" id="btnToggleBg" title="Ẩn/Hiện giao diện (Chế độ Zen)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="btn small" id="btnFullscreen" title="Toàn màn hình">↗️</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: TIMER -->
+      <div id="view-timer" class="view active">
+        <section class="panel panel-bg timer-panel">
+          <div class="timer-header">
+            <div class="presets" role="group" aria-label="Chọn chế độ preset">
+              <button id="btnPresetA" class="btn small ghost" data-preset="A"></button>
+              <button id="btnPresetB" class="btn small ghost" data-preset="B"></button>
+              <button id="btnPresetC" class="btn small ghost" data-preset="C">🌊 Flow</button>
+            </div>
+            <div class="badge" id="todaySummaryBadge" title="Tổng kết phiên làm việc hôm nay">Hôm nay: 0 phiên · 0 phút</div>
+          </div>
+          <div class="timer" aria-live="polite">
+            <div class="badge" id="stateBadge">SẴN SÀNG</div>
+            <div class="timer-circle-container">
+              <svg class="timer-svg" viewBox="0 0 100 100">
+                <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+                <circle class="timer-circle-progress" cx="50" cy="50" r="45"></circle>
+              </svg>
+              <div id="timeDisplay" class="big-time">25:00</div>
+            </div>
+            <div class="tiny" id="cycleInfo"></div>
+            <div class="tiny" id="breakSuggestionDisplay" style="min-height:1.4em; font-style:italic; opacity:0.88;"></div>
+            <div class="controls">
+              <button class="btn acc" id="btnStart" aria-label="Bắt đầu (Space)">▶️ Bắt đầu</button>
+              <button class="btn acc hidden" id="btnFinishFlow" aria-label="Kết thúc phiên làm việc">🧘 Bắt đầu nghỉ</button>
+              <button class="btn acc hidden" id="btnPause" aria-label="Tạm dừng (Space)">⏸️ Tạm dừng</button>
+              <button class="btn acc hidden" id="btnResume" aria-label="Tiếp tục (Space)">⏵ Tiếp tục</button>
+              <button class="btn soft-warn" id="btnSkip" aria-label="Bỏ qua (N)">⏭️ Bỏ qua</button>
+              <button class="btn soft-danger" id="btnReset">↺ Đặt lại</button>
+            </div>
+            <div class="tiny">Phím tắt: <strong>Space</strong> Chạy/Dừng · <strong>N</strong> Bỏ qua · <strong>Esc</strong> Đóng</div>
+          </div>
+        </section>
+
+        <section class="panel panel-bg tasks-panel">
+          <div class="tasks-header">
+            <h4>✅ Nhiệm vụ phiên này</h4>
+            <div class="tasks-header-actions">
+              <span class="badge" id="tasksProgressBadge">0/0 xong</span>
+              <button type="button" class="btn small ghost hidden" id="btnClearDoneTasks">Xóa đã xong</button>
+            </div>
+          </div>
+          <div class="tasks-progress-track" aria-hidden="true">
+            <div class="tasks-progress-fill" id="tasksProgressFill"></div>
+          </div>
+          <div class="task-input-group">
+            <input type="text" id="newTaskInput" placeholder="Nhập công việc cần làm trong phiên này... (Enter để thêm)" />
+            <button type="button" id="btnAddTask" class="btn small acc">＋ Thêm</button>
+          </div>
+          <ul id="tasksList" class="task-list"></ul>
+        </section>
+      </div>
+
+      <!-- VIEW 2: TOPICS -->
+      <div id="view-topics" class="view">
+        <div class="panel panel-bg">
+          <h3 style="margin:0 0 12px 0;">📚 Chủ đề tập trung</h3>
+          <div class="task-input-group" style="margin-bottom:14px;">
+            <input type="text" id="newTopicInput" placeholder="Nhập tên chủ đề mới... (Enter để thêm)" />
+            <button type="button" class="btn small acc" id="btnAddTopic">＋ Thêm Chủ đề</button>
+          </div>
+          <div id="topicsList" class="topics-grid"></div>
+          <div class="footer-note">Nhấp vào một chủ đề để kích hoạt và lưu thời gian tập trung. Kéo thả để sắp xếp thứ tự.</div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: STATS & OVERVIEW -->
+      <div id="view-stats" class="view">
+        <section class="panel panel-bg">
+          <h3 style="margin:0 0 12px 0;">Thống kê &amp; Lịch sử — <span id="currentTopicName">(chưa chọn)</span></h3>
+          <div class="stats-grid">
+            <div class="stat-card"><h4>Tổng thời gian</h4><div class="stat-value" id="statTotal">0 phút</div></div>
+            <div class="stat-card"><h4>Phiên hoàn thành</h4><div class="stat-value" id="statSessions">0</div></div>
+            <div class="stat-card"><h4>Nhiệm vụ hoàn thành</h4><div class="stat-value" id="statTasks">0</div></div>
+          </div>
+          <div style="margin-top:14px;">
+            <h4 style="margin:4px 0 8px; color:var(--sub);">Lịch sử phiên làm việc</h4>
+            <div class="history" id="historyList"></div>
+          </div>
+        </section>
+
+        <section class="panel panel-bg">
+          <h3 style="margin:0 0 8px 0;">📊 Tổng quan tất cả Chủ đề</h3>
+          <p class="tiny" id="statsOverviewSummary" style="margin:0 0 8px 0;"></p>
+          <div id="dashboardContent" style="overflow-x:auto;"></div>
+          <div class="footer-note">Nhấp vào một hàng bất kỳ để chuyển nhanh sang Chủ đề đó.</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div class="modal" id="modalSettings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <h3 id="settingsTitle">⚙️ Cài đặt</h3>
+      <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="settings-timer">Đồng hồ</button>
+        <button class="tab-btn" data-tab="settings-ui">Giao diện &amp; Âm thanh</button>
+        <button class="tab-btn" data-tab="settings-data">Nhạc &amp; Dữ liệu</button>
+      </nav>
+      <div class="settings-content">
+        <div id="settings-timer" class="tab-content active" style="flex-direction:column; gap:16px;">
+          <div class="row" id="timerPresetSelector">
+            <button type="button" class="btn acc" data-preset-target="A">Kiểu A</button>
+            <button type="button" class="btn ghost" data-preset-target="B">Kiểu B</button>
+            <button type="button" class="btn ghost" data-preset-target="C">Kiểu C (Flow)</button>
+          </div>
+          <div id="settings-pomodoro">
+            <h4>Thời lượng Pomodoro</h4>
+            <div class="row">
+              <label>Làm việc (phút)<input type="number" id="set_work" min="1" max="999" /></label>
+              <label>Nghỉ ngắn (phút)<input type="number" id="set_short" min="1" max="999" /></label>
+              <label>Nghỉ dài (phút)<input type="number" id="set_long" min="1" max="999" /></label>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <label>Mục tiêu chu kỳ<input type="number" id="set_cycles" min="1" max="12" /></label>
+              <label>Chu kỳ nghỉ dài<input type="number" id="set_interval" min="2" max="12" /></label>
+            </div>
+          </div>
+          <div id="settings-flowtime" class="hidden">
+            <h4>Flowtime</h4>
+            <div class="row">
+              <label>Tỷ lệ nghỉ (Làm việc / X)<input type="number" id="set_flowRatio" min="1" max="20" /></label>
+            </div>
+            <p class="tiny" style="margin-top:6px;">Thời gian nghỉ = tổng thời gian làm việc / X (mặc định 5).</p>
+          </div>
+          <div class="settings-row-toggle">
+            <label for="set_autoStartNext">Tự động bắt đầu phiên tiếp theo</label>
+            <label class="toggle-switch"><input type="checkbox" id="set_autoStartNext" /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div id="settings-ui" class="tab-content" style="flex-direction:column; gap:18px;">
+          <div>
+            <h4>Giao diện</h4>
+            <div class="row">
+              <label>Theme giao diện
+                <select id="set_theme_color">
+                  <option value="default">Mặc định (Dark Blue)</option>
+                  <option value="light">Light - Trà Sữa</option>
+                  <option value="pastel">Pastel - Dễ thương</option>
+                  <option value="lofi">Lofi Study Room</option>
+                  <option value="space">Space Station</option>
+                </select>
+              </label>
+            </div>
+            <div class="row" style="margin-top:12px;">
+              <label style="flex:1;">Hình nền tùy chỉnh</label>
+              <div style="flex:2; display:flex; gap:8px;">
+                <label class="btn small ghost" for="uploadBg" style="flex:1;">Tải ảnh mới</label>
+                <input type="file" id="uploadBg" accept="image/*" class="hidden" />
+                <button type="button" class="btn small danger" id="btnClearBg" style="flex:1;">Xóa nền</button>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px;">
+              <label style="flex:1;">Độ mờ khung nền</label>
+              <input type="range" id="set_panelOpacity" min="0.1" max="1" step="0.01" style="flex:2;" />
+              <span id="panelOpacityVal" class="tiny" style="flex:0 0 42px; text-align:right;">82%</span>
+            </div>
+          </div>
+
+          <div>
+            <h4>Âm thanh thông báo</h4>
+            <div class="settings-row-toggle" style="margin-top:0; margin-bottom:10px;">
+              <label for="set_soundOn">Bật chuông báo khi hết phiên</label>
+              <label class="toggle-switch"><input type="checkbox" id="set_soundOn" /><span class="slider"></span></label>
+            </div>
+            <div class="row">
+              <label>Kiểu âm báo
+                <select id="set_theme">
+                  <option value="beep">Beep (Gọn nhẹ)</option>
+                  <option value="chime">Chime (Êm dịu)</option>
+                  <option value="bell">Chuông mềm (Bell)</option>
+                </select>
+              </label>
+              <button type="button" class="btn small" id="btnTestSound" style="flex:0 0 auto; align-self:flex-end;">Nghe thử</button>
+            </div>
+            <div class="row" style="margin-top:12px;">
+              <label style="flex:1;">Âm lượng chuông</label>
+              <input type="range" id="set_volume" min="0" max="100" step="5" style="flex:2;" />
+              <span id="soundVolVal" class="tiny" style="flex:0 0 42px; text-align:right;">80%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="settings-data" class="tab-content" style="flex-direction:column; gap:18px;">
+          <div>
+            <h4>🎵 Nhạc nền YouTube</h4>
+            <div class="row" style="gap:8px; align-items:center;">
+              <input type="text" id="set_youtubeUrl" placeholder="Dán link video hoặc playlist YouTube..." style="flex:1;" />
+              <button type="button" id="btnApplyYtUrl" class="btn small acc" style="flex:0 0 auto;">Áp dụng</button>
+            </div>
+            <div id="ytUrlFeedback" class="tiny" style="min-height:1.2em; padding:4px 0;"></div>
+            <div class="row" style="margin-top:4px;">
+              <label style="flex:0 1 auto; display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer;">
+                <input type="checkbox" id="set_ytThumbAsBg" />
+                <span>Dùng ảnh bìa video làm hình nền</span>
+              </label>
+            </div>
+            <div class="row" style="margin-top:8px; align-items:center;">
+              <button type="button" id="btnToggleYtSound" class="btn small" style="flex:0 0 auto;" title="Phát / Tạm dừng nhạc nền YouTube">▶️</button>
+              <input type="range" id="ytSoundVolume" min="0" max="100" step="1" value="80" style="flex:1;" />
+              <span id="ytSoundVolText" class="tiny" style="flex:0 0 36px; text-align:right;">80%</span>
+            </div>
+            <div class="tiny" style="text-align:center; margin-top:4px;">Hỗ trợ Video đơn, Livestream &amp; Playlist YouTube</div>
+          </div>
+
+          <div>
+            <h4>💾 Sao lưu &amp; Chuyển dữ liệu (JSON)</h4>
+            <p class="tiny" style="margin:0 0 10px;">Xuất toàn bộ Chủ đề, Nhiệm vụ và Lịch sử ra file JSON để lưu trữ an toàn hoặc chuyển sang máy khác.</p>
+            <div class="row">
+              <button type="button" class="btn ghost" id="btnExport">⬇️ Xuất File JSON</button>
+              <label class="btn ghost" for="importFile" style="text-align:center;">⬆️ Nhập File JSON</label>
+              <input type="file" id="importFile" accept="application/json" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:18px; justify-content:flex-end;">
+        <button type="button" class="btn ghost" id="btnDefaults" style="flex:0 0 auto;">Mặc định</button>
+        <button type="button" class="btn acc" id="btnSaveSettings" style="flex:0 0 auto;">Lưu</button>
+        <button type="button" class="btn" id="btnCloseSettings" style="flex:0 0 auto;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERIC PROMPT / CONFIRM -->
+  <div class="modal" id="modalGeneric" role="dialog" aria-modal="true" aria-labelledby="genericTitle">
+    <div class="modal-card" style="width:min(450px, 94vw);">
+      <h3 id="genericTitle">Tiêu đề</h3>
+      <p id="genericMessage" class="hidden"></p>
+      <input type="text" id="genericInput" class="hidden" />
+      <div class="row" style="justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn" id="btnGenericCancel" style="flex:0 0 auto;">Hủy</button>
+        <button type="button" class="btn acc" id="btnGenericOk" style="flex:0 0 auto;">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <div id="youtube-player-dock" class="panel-bg yt-dock-hidden" aria-label="Trình phát video YouTube">
+    <div class="yt-dock-bar">
+      <span>🎵 YouTube Mini Player</span>
+      <button type="button" id="btnCloseYtDock" class="btn small ghost" style="padding:2px 7px; font-size:12px;" title="Ẩn khung video (nhạc vẫn chạy nền)">✕</button>
+    </div>
+    <div id="youtube-player-container">
+      <div id="youtube-player-mount"></div>
+    </div>
+  </div>
+
+  <div id="draggableTimer" class="draggable-timer">00:00</div>
+
+  <div id="soundPermissionBar" class="sound-permission-bar" role="alert" aria-live="polite">
+    <span class="msg">Nhấn "Bật âm thanh" để cho phép phát nhạc nền.</span>
+    <button type="button" id="btnEnableSound" class="btn small acc">Bật âm thanh</button>
+  </div>
+
+  <!-- Inline Minimal Sortable (Offline-Safe) -->
+  <script>
+  (function(){
+    if (window.Sortable) return;
+    const DND = { src: null, from: null, selector: null, group: null };
+    function makeDraggable(container, selector){
+      Array.from(container.querySelectorAll(selector)).forEach(el => {
+        try { el.setAttribute('draggable', 'true'); } catch(_) {}
+      });
+    }
+    function closestItem(e, selector){
+      return (e.target && e.target.closest) ? e.target.closest(selector) : null;
+    }
+    function Sortable(container, opts){
+      this.el = container;
+      this.options = opts || {};
+      const selector = this.options.draggable || '*';
+      const group = this.options.group || null;
+      makeDraggable(container, selector);
+      const handleDragStart = (e) => {
+        const item = closestItem(e, selector);
+        if (!item) return;
+        DND.src = item; DND.from = container; DND.selector = selector; DND.group = group;
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', ''); } catch(_) {}
+      };
+      const handleDragOver = (e) => {
+        if (!DND.src) return;
+        const sameGroup = (!group && !DND.group) || (group && DND.group && group === DND.group);
+        if (!sameGroup) return;
+        const target = closestItem(e, selector);
+        if (!target) return;
+        e.preventDefault();
+      };
+      const handleDrop = (e) => {
+        if (!DND.src) return;
+        const sameGroup = (!group && !DND.group) || (group && DND.group && group === DND.group);
+        if (!sameGroup) return;
+        const target = closestItem(e, selector);
+        if (!target) return;
+        e.preventDefault();
+        const from = DND.from;
+        const to = container;
+        const oldIndex = Array.from(from.querySelectorAll(DND.selector)).indexOf(DND.src);
+        if (target && DND.src && target !== DND.src) {
+          to.insertBefore(DND.src, target);
+        }
+        const newIndex = Array.from(to.querySelectorAll(DND.selector)).indexOf(DND.src);
+        if (typeof this.options.onEnd === 'function') {
+          try { this.options.onEnd({ oldIndex, newIndex, from, to, item: DND.src }); } catch(_) {}
+        }
+        DND.src = null; DND.from = null; DND.selector = null; DND.group = null;
+      };
+      this._listeners = { handleDragStart, handleDragOver, handleDrop };
+      container.addEventListener('dragstart', handleDragStart);
+      container.addEventListener('dragover', handleDragOver);
+      container.addEventListener('drop', handleDrop);
+      this.destroy = () => {
+        container.removeEventListener('dragstart', handleDragStart);
+        container.removeEventListener('dragover', handleDragOver);
+        container.removeEventListener('drop', handleDrop);
+      };
+    }
+    window.Sortable = Sortable;
+  })();
+  </script>
+
+  <script>
+    const IS_FILE_PROTOCOL = (window.location.protocol === 'file:');
+    const YT_FILE_PROTOCOL_MSG = '⚠️ Đang mở file trực tiếp (file://) — YouTube chặn nhúng (Lỗi 153). Hãy mở qua http://localhost (Live Server / python -m http.server) hoặc bấm ↗ để nghe trên YouTube.';
+    const DEFAULT_TOPIC_ID = '__sys_default_topic__';
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    function on(el, evt, handler) { if (el) el.addEventListener(evt, handler); }
+    const formatMMSS = (s) => {
+      const safe = Math.max(0, Math.floor(s || 0));
+      const m = Math.floor(safe / 60).toString().padStart(2, '0');
+      const ss = (safe % 60).toString().padStart(2, '0');
+      return `${m}:${ss}`;
+    };
+    const uid = (p = 'id') => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    const todayISO = () => new Date().toISOString();
+    const localDateKey = (isoOrDate) => {
+      const d = isoOrDate ? new Date(isoOrDate) : new Date();
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    function toast(msg, ms = 2600) {
+      const box = $('#toasts');
+      if (!box) return;
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      box.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; }, Math.max(200, ms - 300));
+      setTimeout(() => { if (t.parentNode) box.removeChild(t); }, ms);
+    }
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function formatDaysHoursMinutes(totalMinutes) {
+      if (!totalMinutes || totalMinutes < 1) return '0 phút';
+      const totalHours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      if (totalHours === 0) return `${minutes} phút`;
+      return `${totalHours} tiếng ${minutes.toString().padStart(2, '0')} phút`;
+    }
+    function clampInt(v, min, max) {
+      const n = parseInt(v || 0, 10);
+      return Number.isNaN(n) ? min : Math.max(min, Math.min(max, n));
+    }
+    function clampFloat(v, min, max, def) {
+      const n = parseFloat(v);
+      return Number.isNaN(n) ? def : Math.max(min, Math.min(max, n));
+    }
+
+    const breakSuggestions = [
+      "Đứng dậy vươn vai và duỗi người nhẹ nhàng.",
+      "Uống một ngụm nước để giữ tỉnh táo.",
+      "Nhìn ra xa qua cửa sổ trong 20 giây để thư giãn mắt.",
+      "Đi dạo một vòng ngắn quanh phòng.",
+      "Hít thở sâu 5 nhịp thật chậm.",
+      "Lắc nhẹ cổ tay, vai và cổ trong 30 giây.",
+      "Chỉnh lại tư thế ngồi cho thoải mái.",
+      "Nhắm mắt thư giãn và thả lỏng hai vai trong một phút.",
+      "Chớp mắt liên tục 10 lần để tránh khô mắt.",
+      "Rửa mặt nhẹ hoặc uống chút nước mát."
+    ];
+
+    // === A11y Focus Trap ===
+    let __releaseFocusTrap = null;
+    function trapFocus(modalEl) {
+      try {
+        const focusable = modalEl.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        const handler = (e) => {
+          if (e.key === 'Tab') {
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        };
+        modalEl.addEventListener('keydown', handler);
+        first.focus();
+        __releaseFocusTrap = () => { try { modalEl.removeEventListener('keydown', handler); } catch(_) {} };
+      } catch(_) {}
+    }
+    function releaseFocus() { if (__releaseFocusTrap) { try { __releaseFocusTrap(); } catch(_) {} __releaseFocusTrap = null; } }
+
+    // === Storage Manager (IndexedDB: PomodoroAppDB + pomodoro_files for custom wallpaper) ===
+    const storageManager = {
+      DB_NAME: 'PomodoroAppDB',
+      DB_VERSION: 1,
+      db: null,
+      async initDB() {
+        return new Promise((resolve, reject) => {
+          if (this.db) return resolve(this.db);
+          const request = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+          request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
+            if (!db.objectStoreNames.contains('topics')) db.createObjectStore('topics', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('subtopics')) {
+              const s = db.createObjectStore('subtopics', { keyPath: 'id' });
+              s.createIndex('by_topic', 'topicId');
+            }
+            if (!db.objectStoreNames.contains('backups')) db.createObjectStore('backups', { keyPath: 'date' });
+          };
+          request.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+          request.onerror = (e) => reject(e.target.error);
+        });
+      },
+      async _getStore(storeName, mode = 'readonly') {
+        await this.initDB();
+        return this.db.transaction([storeName], mode).objectStore(storeName);
+      },
+      async getSettings() {
+        const store = await this._getStore('settings');
+        return new Promise((res, rej) => {
+          const req = store.get('main_settings');
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+      },
+      async updateSettings(obj) {
+        const store = await this._getStore('settings', 'readwrite');
+        return new Promise((res, rej) => {
+          const req = store.put(obj, 'main_settings');
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+      },
+      async getAll(storeName) {
+        const store = await this._getStore(storeName);
+        return new Promise((res, rej) => {
+          const req = store.getAll();
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+      },
+      async update(storeName, obj) {
+        const store = await this._getStore(storeName, 'readwrite');
+        return new Promise((res, rej) => {
+          const req = store.put(obj);
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+      },
+      async add(storeName, obj) {
+        const store = await this._getStore(storeName, 'readwrite');
+        return new Promise((res, rej) => {
+          const req = store.add(obj);
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+      },
+      async delete(storeName, key) {
+        const store = await this._getStore(storeName, 'readwrite');
+        return new Promise((res, rej) => {
+          const req = store.delete(key);
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+      },
+      async save(appData) {
+        await this.initDB();
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(['settings', 'topics', 'subtopics'], 'readwrite');
+          const settingsStore = tx.objectStore('settings');
+          const topicsStore = tx.objectStore('topics');
+          const subtopicsStore = tx.objectStore('subtopics');
+          settingsStore.put(appData.settings, 'main_settings');
+          topicsStore.clear();
+          subtopicsStore.clear();
+          appData.topics.forEach(topic => {
+            const { subtopics, ...topicData } = topic;
+            topicsStore.put(topicData);
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      },
+      exportData(appData) {
+        let safe = {};
+        try { safe = JSON.parse(JSON.stringify(appData || {})); } catch(_) { safe = appData; }
+        const blob = new Blob([JSON.stringify(safe, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        const ts = new Date();
+        const pad = n => `${n}`.padStart(2, '0');
+        a.href = URL.createObjectURL(blob);
+        a.download = `pomodoro_backup_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      },
+      async importData(file) {
+        const text = await file.text();
+        const obj = JSON.parse(text);
+        if (!obj || !obj.version || !obj.settings || !Array.isArray(obj.topics)) {
+          throw new Error('Tệp JSON không đúng định dạng Pomodoro App.');
+        }
+        return obj;
+      }
+    };
+
+    const fileDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('pomodoro_files', 1);
+      req.onupgradeneeded = (e) => e.target.result.createObjectStore('files');
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = (e) => reject(e);
+    });
+    const fileCache = {};
+    function handleFileUpload(file, callback) {
+      if (!file) return;
+      fileDbPromise.then(db => {
+        const id = uid('file');
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').put(file, id);
+        tx.oncomplete = () => callback(id);
+        tx.onerror = () => toast('Lỗi lưu ảnh nền.');
+      });
+    }
+    function getStoredFileUrl(id) {
+      if (!id) return Promise.resolve('');
+      if (fileCache[id]) return Promise.resolve(fileCache[id]);
+      return fileDbPromise.then(db => new Promise((resolve) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').get(id);
+        req.onsuccess = (e) => {
+          const file = e.target.result;
+          if (file) {
+            const url = URL.createObjectURL(file);
+            fileCache[id] = url;
+            resolve(url);
+          } else resolve('');
+        };
+        req.onerror = () => resolve('');
+      }));
+    }
+
+    // === Defaults & Data Normalization ===
+    const defaults = {
+      version: 1,
+      settings: {
+        currentView: 'timer',
+        preset: 'A',
+        autoStartNext: true,
+        soundOn: true,
+        volume: 0.8,
+        soundTheme: 'beep',
+        theme: 'default',
+        cyclesA: 4,
+        longBreakIntervalA: 4,
+        cyclesB: 4,
+        longBreakIntervalB: 4,
+        flowtimeBreakRatio: 5,
+        durations: { A_work: 25, A_short: 5, A_long: 15, B_work: 50, B_short: 10, B_long: 30 },
+        selectedTopicId: '',
+        customBg: '',
+        youtubeUrl: 'https://youtu.be/BYTxPFj44uo',
+        youtubeVolume: 80,
+        useYtThumbnailAsBg: true,
+        panelOpacity: 0.82
+      },
+      topics: []
+    };
+    let data;
+    let editingPreset = 'A';
+
+    function normalizeDataStructure(obj) {
+      if (!obj || typeof obj !== 'object') return;
+      const s = obj.settings || {};
+      const mergedSettings = {
+        ...defaults.settings,
+        ...s,
+        durations: { ...defaults.settings.durations, ...(s.durations || {}) }
+      };
+      if (!['timer', 'topics', 'stats'].includes(mergedSettings.currentView)) mergedSettings.currentView = 'timer';
+      if (!['A', 'B', 'C'].includes(mergedSettings.preset)) mergedSettings.preset = 'A';
+      if (!['beep', 'chime', 'bell'].includes(mergedSettings.soundTheme)) mergedSettings.soundTheme = 'beep';
+      if (!mergedSettings._opacityMigratedV2) {
+        const rawOp = parseFloat(mergedSettings.panelOpacity);
+        if (Number.isNaN(rawOp) || rawOp <= 0.25) mergedSettings.panelOpacity = defaults.settings.panelOpacity;
+        mergedSettings._opacityMigratedV2 = true;
+        mergedSettings._needsSettingsSave = true;
+      }
+      mergedSettings.panelOpacity = clampFloat(mergedSettings.panelOpacity, 0.1, 1, defaults.settings.panelOpacity);
+      mergedSettings.volume = clampFloat(mergedSettings.volume, 0, 1, 0.8);
+      if (typeof mergedSettings.soundOn !== 'boolean') mergedSettings.soundOn = true;
+      delete mergedSettings.selectedSubtopicId;
+      delete mergedSettings.collapsedTopics;
+      delete mergedSettings.enableSessionNotes;
+      obj.settings = mergedSettings;
+
+      obj.topics = Array.isArray(obj.topics) ? obj.topics : [];
+      obj.topics.forEach(t => {
+        t.tasks = Array.isArray(t.tasks) ? t.tasks : [];
+        t.sessions = Array.isArray(t.sessions) ? t.sessions : [];
+        t.stats = t.stats || { totalMinutes: 0, sessionsCompleted: 0, tasksCompleted: 0 };
+        t.timerState = t.timerState || { state: 'idle', prevState: null, remaining: 0, segmentTotal: 0, cycleIndex: 0 };
+
+        // Migrate legacy subtopics into flat topic
+        if (Array.isArray(t.subtopics) && t.subtopics.length > 0) {
+          let extraMinutes = 0;
+          let extraSessions = 0;
+          t.subtopics.forEach(st => {
+            if (Array.isArray(st.tasks)) {
+              st.tasks.forEach(task => t.tasks.push(task));
+            }
+            if (Array.isArray(st.sessions)) {
+              st.sessions.forEach(sess => {
+                const { note, ...cleanSess } = sess || {};
+                t.sessions.push(cleanSess);
+              });
+            }
+            extraMinutes += Number(st.stats?.totalMinutes || 0) || 0;
+            extraSessions += Number(st.stats?.sessionsCompleted || 0) || 0;
+            if (t.timerState.state === 'idle' && st.timerState && st.timerState.state !== 'idle') {
+              t.timerState = { ...st.timerState };
+            }
+          });
+          t.stats.totalMinutes = (Number(t.stats.totalMinutes || 0) || 0) + extraMinutes;
+          t.stats.sessionsCompleted = (Number(t.stats.sessionsCompleted || 0) || 0) + extraSessions;
+        } else {
+          t.sessions = t.sessions.map(sess => {
+            const { note, ...cleanSess } = sess || {};
+            return cleanSess;
+          });
+        }
+        t.sessions.sort((a, b) => String(b.dateISO || '').localeCompare(String(a.dateISO || '')));
+        t.stats.tasksCompleted = t.tasks.filter(x => x && x.isCompleted).length;
+        if (t.id === DEFAULT_TOPIC_ID || t._isSystem) {
+          t._isSystem = true;
+          t.name = 'Mặc định';
+        }
+        delete t.subtopics;
+        delete t.generalNotes;
+        delete t.summaries;
+        delete t.chatHistory;
+        delete t.methods;
+      });
+    }
+
+    async function saveData() {
+      try {
+        await storageManager.save(data);
+      } catch (err) {
+        console.error('Failed to save data:', err);
+        toast(`Lỗi lưu dữ liệu: ${err.message}`);
+      }
+    }
+
+    // === Built-in Web Audio Alert Sounds ===
+    let AUDIO_CTX = null;
+    function ensureAudio() {
+      if (!AUDIO_CTX) AUDIO_CTX = new (window.AudioContext || window.webkitAudioContext)();
+      if (AUDIO_CTX && AUDIO_CTX.state === 'suspended') {
+        try { AUDIO_CTX.resume(); } catch(_) {}
+      }
+    }
+    function tone(freq = 880, durMs = 200, vol = 0.2, type = 'sine', when = 0) {
+      ensureAudio();
+      const ctx = AUDIO_CTX;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      o.connect(g);
+      g.connect(ctx.destination);
+      const t = ctx.currentTime + when;
+      const safeVol = Math.max(0.001, vol);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(safeVol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + durMs / 1000);
+      o.start(t);
+      o.stop(t + durMs / 1000 + 0.05);
+    }
+    function playSound(kind) {
+      if (!data?.settings?.soundOn) return;
+      const vol = clampFloat(data.settings.volume, 0, 1, 0.8);
+      if (vol <= 0) return;
+      const theme = data.settings.soundTheme || 'beep';
+      if (theme === 'beep') {
+        if (kind === 'work_end') { tone(880, 240, vol); tone(660, 180, vol * 0.8, 'sine', 0.22); }
+        else if (kind === 'break_end') { tone(660, 220, vol * 0.9); }
+        else { tone(520, 200, vol); tone(780, 200, vol, 'sine', 0.22); tone(1040, 220, vol, 'sine', 0.44); }
+      } else if (theme === 'chime') {
+        if (kind === 'work_end') { tone(1046.5, 220, vol * 0.75, 'triangle'); tone(784, 300, vol * 0.7, 'triangle', 0.18); }
+        else if (kind === 'break_end') { tone(880, 280, vol * 0.75, 'triangle'); }
+        else { tone(659.25, 240, vol * 0.75, 'triangle'); tone(880, 260, vol * 0.75, 'triangle', 0.2); tone(1174.66, 360, vol * 0.8, 'triangle', 0.4); }
+      } else {
+        // bell: warm harmonic chime
+        const strike = (baseFreq, delay) => {
+          tone(baseFreq, 650, vol * 0.6, 'sine', delay);
+          tone(baseFreq * 2, 420, vol * 0.22, 'sine', delay);
+        };
+        if (kind === 'work_end') { strike(587.33, 0); strike(880, 0.26); }
+        else if (kind === 'break_end') { strike(659.25, 0); }
+        else { strike(523.25, 0); strike(659.25, 0.22); strike(783.99, 0.44); }
+      }
+    }
+
+    // === Theme & Background ===
+    function applyCustomBg(overrideTheme) {
+      const s = data.settings;
+      const ref = s.customBg;
+      const theme = overrideTheme || s.theme || 'default';
+      const themeHasBg = ['lofi', 'space'].includes(theme);
+      const isLightTheme = (theme === 'light' || theme === 'pastel');
+      const clearInlineBgFallback = () => { try { document.body.style.backgroundImage = ''; } catch(_) {} };
+
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundRepeat = 'no-repeat';
+
+      if (ref && !(isLightTheme && isYtThumbnailUrl(ref))) {
+        const urlPromise = (ref.startsWith('data:') || ref.startsWith('http') || ref.startsWith('blob:'))
+          ? Promise.resolve(ref)
+          : getStoredFileUrl(ref);
+        urlPromise.then(url => {
+          if (url) {
+            document.body.style.setProperty('--bg-image', `url(${url})`);
+          } else {
+            document.body.style.setProperty('--bg-image', isLightTheme ? 'none' : '');
+          }
+          clearInlineBgFallback();
+        });
+      } else if (!themeHasBg) {
+        if (isLightTheme) {
+          document.body.style.setProperty('--bg-image', 'none');
+          clearInlineBgFallback();
+        } else {
+          document.body.style.setProperty('--bg-image', 'radial-gradient(1200px 800px at 10% -10%, #20285b 0%, #0f1222 50%, #0b0e1a 100%)');
+        }
+      } else {
+        document.body.style.removeProperty('--bg-image');
+        clearInlineBgFallback();
+      }
+    }
+    function applyTheme(previewTheme) {
+      const theme = previewTheme || data.settings.theme || 'default';
+      document.body.dataset.theme = theme;
+      applyCustomBg(theme);
+    }
+    function applyPanelOpacity(val) {
+      const op = clampFloat(val ?? data.settings.panelOpacity, 0.1, 1, 0.82);
+      const overlayOp = Math.min(1, Math.max(0.94, op + 0.12));
+      document.documentElement.style.setProperty('--panel-opacity', op);
+      document.documentElement.style.setProperty('--overlay-opacity', overlayOp.toFixed(2));
+    }
+
+    // === YouTube Background Music Controller ===
+    let ytPlayer = null;
+    let ytReady = false;
+    let ytCreatingPlayer = false;
+    let ytUserPaused = true;
+    let ytWantPlay = false;
+    let ytIsMuted = false;
+    let ytLoadedKey = '';
+    let ytLoadedParsed = null;
+    let ytVideoTitle = '';
+    let ytPreviewVisible = false;
+    let ytFadeCancel = null;
+    let ytVolSaveTimer = null;
+    let ytAutoplayWatchdog = null;
+    let sessionYoutubeUrl = '';
+    let _ytInputTimer = null;
+
+    function setYtFeedback(msg, toneName = 'sub') {
+      const color = toneName === 'ok' ? 'var(--acc-2)' : (toneName === 'err' ? 'var(--danger-text)' : (toneName === 'warn' ? 'var(--warn-text)' : 'var(--sub)'));
+      ['ytUrlFeedback', 'quickYtFeedback'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = msg || ''; el.style.color = color; }
+      });
+    }
+    function ensureYouTubeAPI() {
+      if (IS_FILE_PROTOCOL) return Promise.resolve(false);
+      try { if (window.YT && typeof window.YT.Player === 'function') return Promise.resolve(true); } catch(_) {}
+      if (window.__ytApiPromise) return window.__ytApiPromise;
+      window.__ytApiPromise = new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (ok, err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(slowTimer);
+          clearTimeout(timeoutTimer);
+          if (ok) resolve(true);
+          else { window.__ytApiPromise = null; reject(err || new Error('Failed to load YouTube API')); }
+        };
+        const slowTimer = setTimeout(() => {
+          if (!settled) setYtFeedback('Đang kết nối YouTube IFrame API...', 'sub');
+        }, 1800);
+        const timeoutTimer = setTimeout(() => {
+          if (!settled) {
+            setYtFeedback('Không tải được YouTube API. Kiểm tra mạng hoặc trình chặn quảng cáo.', 'err');
+            finish(false, new Error('YouTube API load timeout'));
+          }
+        }, 12000);
+        const prevReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function() {
+          try { if (typeof prevReady === 'function') prevReady(); } catch(_) {}
+          finish(true);
+        };
+        if (window.YT && typeof window.YT.ready === 'function') {
+          window.YT.ready(() => finish(true));
+          return;
+        }
+        try {
+          if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+            const s = document.createElement('script');
+            s.src = 'https://www.youtube.com/iframe_api';
+            s.async = true;
+            s.onerror = () => {
+              setYtFeedback('Không thể tải YouTube API. Kiểm tra kết nối mạng.', 'err');
+              finish(false, new Error('Failed to load YouTube API script'));
+            };
+            document.head.appendChild(s);
+          }
+        } catch(err) { finish(false, err); }
+      });
+      return window.__ytApiPromise;
+    }
+    function parseYouTubeUrl(rawUrl) {
+      const raw = (rawUrl || '').trim();
+      if (!raw) return { valid: false, empty: true, videoId: null, listId: null, type: 'empty', canonicalUrl: '' };
+      if (/^[A-Za-z0-9_-]{11}$/.test(raw)) {
+        return { valid: true, empty: false, videoId: raw, listId: null, type: 'video', canonicalUrl: `https://www.youtube.com/watch?v=${raw}` };
+      }
+      let normalized = raw;
+      if (/^(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(normalized)) {
+        normalized = 'https://' + normalized;
+      }
+      try {
+        const u = new URL(normalized);
+        const host = u.hostname.toLowerCase();
+        const isYtHost = host === 'youtu.be' || host.endsWith('.youtu.be')
+          || host === 'youtube.com' || host.endsWith('.youtube.com')
+          || host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com');
+        if (!isYtHost) return { valid: false, empty: false, videoId: null, listId: null, type: 'invalid', canonicalUrl: '' };
+
+        let videoId = null;
+        let listId = u.searchParams.get('list') || null;
+        if (listId && !/^[A-Za-z0-9_-]{10,}$/.test(listId)) listId = null;
+
+        if (host === 'youtu.be' || host.endsWith('.youtu.be')) {
+          const seg = u.pathname.replace(/^\/+/, '').split('/')[0];
+          if (/^[A-Za-z0-9_-]{11}$/.test(seg)) videoId = seg;
+        } else {
+          const vParam = u.searchParams.get('v');
+          if (vParam && /^[A-Za-z0-9_-]{11}$/.test(vParam)) {
+            videoId = vParam;
+          } else {
+            const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/);
+            if (m) videoId = m[1];
+          }
+        }
+        if (videoId && listId && /^RD/.test(listId)) listId = null;
+        if (videoId || listId) {
+          const canonicalUrl = videoId
+            ? (listId ? `https://www.youtube.com/watch?v=${videoId}&list=${listId}` : `https://www.youtube.com/watch?v=${videoId}`)
+            : `https://www.youtube.com/playlist?list=${listId}`;
+          return { valid: true, empty: false, videoId, listId, type: listId && !videoId ? 'playlist' : (listId ? 'video+playlist' : 'video'), canonicalUrl };
+        }
+      } catch(_) {}
+      return { valid: false, empty: false, videoId: null, listId: null, type: 'invalid', canonicalUrl: '' };
+    }
+    function extractYouTubeID(url) { return parseYouTubeUrl(url).videoId; }
+    function isYtThumbnailUrl(val) { return typeof val === 'string' && val.includes('img.youtube.com/vi/'); }
+    function getSavedYoutubeVolume() {
+      const v = data?.settings?.youtubeVolume;
+      return (typeof v === 'number' && !Number.isNaN(v)) ? Math.max(0, Math.min(100, v)) : 80;
+    }
+    function getActiveYoutubeUrl() {
+      try {
+        if (sessionYoutubeUrl) return sessionYoutubeUrl.trim();
+        if (data?.settings?.youtubeUrl) return data.settings.youtubeUrl.trim();
+        const el = document.getElementById('set_youtubeUrl');
+        return (el && el.value ? el.value : '').trim();
+      } catch(_) { return ''; }
+    }
+    function getActiveVideoId() { return extractYouTubeID(getActiveYoutubeUrl()); }
+    function applyYtThumbnailIfEnabled(videoId) {
+      if (!data || !data.settings) return;
+      const theme = data.settings.theme || 'default';
+      const isLight = (theme === 'light' || theme === 'pastel');
+      if (!videoId || !data.settings.useYtThumbnailAsBg || isLight) {
+        if (isYtThumbnailUrl(data.settings.customBg)) {
+          data.settings.customBg = '';
+          saveData().catch(() => {});
+          applyCustomBg();
+        }
+        return;
+      }
+      const maxRes = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+      const hqRes = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+      const img = new Image();
+      img.onload = async () => {
+        const chosen = (img.naturalWidth > 120) ? maxRes : hqRes;
+        if (data.settings.customBg !== chosen) {
+          data.settings.customBg = chosen;
+          try { await saveData(); } catch(_) {}
+        }
+        applyCustomBg();
+      };
+      img.onerror = async () => {
+        if (data.settings.customBg !== hqRes) {
+          data.settings.customBg = hqRes;
+          try { await saveData(); } catch(_) {}
+        }
+        applyCustomBg();
+      };
+      img.src = maxRes;
+    }
+    async function applyYoutubeUrlChange(rawUrl, { autoPlay = false, sourceEl = null } = {}) {
+      const url = (rawUrl || '').trim();
+      const parsed = parseYouTubeUrl(url);
+      const setEl = document.getElementById('set_youtubeUrl');
+      const quickEl = document.getElementById('quickYtUrl');
+      if (setEl && setEl !== sourceEl) setEl.value = url;
+      if (quickEl && quickEl !== sourceEl) quickEl.value = url;
+
+      if (parsed.empty) {
+        sessionYoutubeUrl = '';
+        if (data?.settings) {
+          data.settings.youtubeUrl = '';
+          if (isYtThumbnailUrl(data.settings.customBg)) {
+            data.settings.customBg = '';
+            applyCustomBg();
+          }
+          saveData().catch(() => {});
+        }
+        ytWantPlay = false; ytUserPaused = true; ytLoadedKey = ''; ytLoadedParsed = null; ytVideoTitle = '';
+        try { if (ytReady && ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch(_) {}
+        setYtFeedback('');
+        syncYtUI();
+        return false;
+      }
+      if (!parsed.valid) {
+        setYtFeedback('❌ Link YouTube không hợp lệ (hỗ trợ video, livestream, shorts và playlist).', 'err');
+        syncYtUI();
+        return false;
+      }
+      sessionYoutubeUrl = url;
+      if (data?.settings) {
+        data.settings.youtubeUrl = url;
+        saveData().catch(() => {});
+      }
+      ytUserPaused = !autoPlay;
+      applyYtThumbnailIfEnabled(parsed.videoId);
+      fetchYtVideoTitle(parsed);
+
+      if (IS_FILE_PROTOCOL) {
+        setYtFeedback(YT_FILE_PROTOCOL_MSG, 'warn');
+        syncYtUI();
+        return true;
+      }
+      setYtFeedback(autoPlay ? 'Đang tải và phát...' : 'Link hợp lệ. Bấm ▶️ để phát nhạc nền.', 'ok');
+      await updateYouTubePlayer({ autoplay: autoPlay });
+      syncYtUI();
+      return true;
+    }
+    function handleYoutubeUrlInput(e) {
+      const srcEl = (e && e.target) ? e.target : document.getElementById('set_youtubeUrl');
+      const url = srcEl ? srcEl.value.trim() : '';
+      clearTimeout(_ytInputTimer);
+      if (!url) { applyYoutubeUrlChange('', { autoPlay: false, sourceEl: srcEl }); return; }
+      const parsed = parseYouTubeUrl(url);
+      if (!parsed.valid) { setYtFeedback('❌ Link YouTube chưa hợp lệ.', 'err'); return; }
+      setYtFeedback('Link hợp lệ...', 'ok');
+      _ytInputTimer = setTimeout(() => { applyYoutubeUrlChange(url, { autoPlay: false, sourceEl: srcEl }); }, 450);
+    }
+    function ytMediaKey(parsed) { return (!parsed || !parsed.valid) ? '' : `${parsed.videoId || ''}|${parsed.listId || ''}`; }
+    function isYtCurrentlyPlaying() {
+      if (ytUserPaused) return false;
+      try {
+        if (!ytReady || !ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return false;
+        const st = ytPlayer.getPlayerState();
+        return st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING;
+      } catch(_) { return false; }
+    }
+    function hideSoundPermission() {
+      const bar = document.getElementById('soundPermissionBar');
+      if (bar) bar.classList.remove('show');
+    }
+    function showSoundPermission(customMsg) {
+      const bar = document.getElementById('soundPermissionBar');
+      if (!bar) return;
+      const msgEl = bar.querySelector('.msg');
+      if (msgEl && customMsg) msgEl.textContent = customMsg;
+      bar.classList.add('show');
+    }
+    function unlockAudioChain() {
+      try { ensureAudio(); } catch(_) {}
+      hideSoundPermission();
+      if (IS_FILE_PROTOCOL) { toggleYtPopover(true); return; }
+      ytUserPaused = false; ytWantPlay = true; ytPlayNow();
+    }
+    function positionYtPopover() {
+      const pop = document.getElementById('ytQuickPopover');
+      const wrap = document.getElementById('ytHeaderWrap');
+      if (!pop || !wrap || !pop.classList.contains('show')) return;
+      const rect = wrap.getBoundingClientRect();
+      const popW = pop.offsetWidth || Math.min(350, window.innerWidth - 24);
+      const minLeft = window.innerWidth > 768 ? 72 : 12;
+      const maxLeft = Math.max(minLeft, window.innerWidth - popW - 12);
+      const preferredLeft = rect.right - popW;
+      const clampedLeft = Math.max(minLeft, Math.min(preferredLeft, maxLeft));
+      const top = Math.min(window.innerHeight - 80, rect.bottom + 8);
+      pop.style.left = `${Math.round(clampedLeft)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+    function toggleYtPopover(forceState) {
+      const pop = document.getElementById('ytQuickPopover');
+      const menuBtn = document.getElementById('btnHeaderYtMenu');
+      if (!pop) return;
+      const next = (typeof forceState === 'boolean') ? forceState : !pop.classList.contains('show');
+      pop.classList.toggle('show', next);
+      if (menuBtn) menuBtn.setAttribute('aria-expanded', String(next));
+      if (next) {
+        const quickEl = document.getElementById('quickYtUrl');
+        if (quickEl && document.activeElement !== quickEl) quickEl.value = getActiveYoutubeUrl() || '';
+        if (IS_FILE_PROTOCOL) setYtFeedback(YT_FILE_PROTOCOL_MSG, 'warn');
+        syncYtUI();
+        requestAnimationFrame(positionYtPopover);
+      }
+    }
+    function setYtPreviewVisible(visible) {
+      ytPreviewVisible = !!visible;
+      const dock = document.getElementById('youtube-player-dock');
+      const btn = document.getElementById('btnToggleYtPreview');
+      if (dock) {
+        dock.classList.toggle('yt-dock-visible', ytPreviewVisible);
+        dock.classList.toggle('yt-dock-hidden', !ytPreviewVisible);
+      }
+      if (btn) {
+        btn.classList.toggle('acc', ytPreviewVisible);
+        btn.classList.toggle('ghost', !ytPreviewVisible);
+      }
+    }
+    function syncYtUI() {
+      const parsed = parseYouTubeUrl(getActiveYoutubeUrl());
+      const playing = isYtCurrentlyPlaying();
+      const buffering = (() => {
+        if (ytUserPaused || !ytWantPlay) return false;
+        try { return ytReady && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.BUFFERING; }
+        catch(_) { return false; }
+      })();
+      const vol = getSavedYoutubeVolume();
+
+      const headerBtn = document.getElementById('btnHeaderYtToggle');
+      const headerIcon = document.getElementById('headerYtIcon');
+      const headerLabel = document.getElementById('headerYtLabel');
+      if (headerBtn) {
+        headerBtn.classList.toggle('is-playing', playing);
+        headerBtn.title = playing
+          ? `Đang phát: ${ytVideoTitle || 'Nhạc nền YouTube'} (Nhấn để tạm dừng)`
+          : (parsed.valid ? `Phát: ${ytVideoTitle || 'Nhạc nền YouTube'}` : 'Mở cấu hình nhạc nền YouTube');
+      }
+      if (headerIcon) headerIcon.textContent = buffering ? '⏳' : (playing ? '⏸️' : '🎵');
+      if (headerLabel) {
+        headerLabel.textContent = playing
+          ? (ytVideoTitle ? ytVideoTitle : 'Đang phát')
+          : (ytWantPlay && !ytReady ? 'Đang tải...' : 'Nhạc nền');
+      }
+      const iconText = buffering ? '⏳' : (playing ? '⏸️' : '▶️');
+      ['btnQuickYtToggle', 'btnToggleYtSound'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) { btn.textContent = iconText; btn.disabled = !parsed.valid; }
+      });
+
+      const nowEl = document.getElementById('ytNowPlaying');
+      if (nowEl) {
+        if (IS_FILE_PROTOCOL) {
+          nowEl.textContent = parsed.valid ? (ytVideoTitle || 'Cần chạy qua http://localhost để phát nhúng') : 'Chưa có link YouTube';
+          nowEl.style.color = 'var(--warn-text)';
+        } else if (!parsed.valid) {
+          nowEl.textContent = 'Chưa có link nhạc nền hợp lệ';
+          nowEl.style.color = 'var(--sub)';
+        } else if (playing) {
+          nowEl.textContent = `▶ Đang phát: ${ytVideoTitle || (parsed.listId ? 'Danh sách phát YouTube' : 'YouTube Audio')}`;
+          nowEl.style.color = 'var(--acc-2)';
+        } else if (ytWantPlay && !ytReady) {
+          nowEl.textContent = '⏳ Đang kết nối YouTube...';
+          nowEl.style.color = 'var(--sub)';
+        } else {
+          nowEl.textContent = `⏸ Sẵn sàng: ${ytVideoTitle || (parsed.listId ? 'Danh sách phát YouTube' : 'YouTube Audio')}`;
+          nowEl.style.color = 'var(--sub)';
+        }
+      }
+      const extLink = document.getElementById('btnOpenYtExternal');
+      if (extLink) extLink.href = parsed.valid ? parsed.canonicalUrl : 'https://www.youtube.com';
+
+      const quickVol = document.getElementById('quickYtVolume');
+      const setVol = document.getElementById('ytSoundVolume');
+      const quickVolText = document.getElementById('quickYtVolText');
+      const setVolText = document.getElementById('ytSoundVolText');
+      const muteBtn = document.getElementById('btnQuickYtMute');
+      if (quickVol && document.activeElement !== quickVol) quickVol.value = vol;
+      if (setVol && document.activeElement !== setVol) setVol.value = vol;
+      if (quickVolText) quickVolText.textContent = `${vol}%`;
+      if (setVolText) setVolText.textContent = `${vol}%`;
+      if (muteBtn) muteBtn.textContent = (ytIsMuted || vol === 0) ? '🔇' : (vol < 50 ? '🔉' : '🔊');
+    }
+    function fetchYtVideoTitle(parsed) {
+      if (!parsed || !parsed.valid || !parsed.canonicalUrl) return;
+      const reqKey = ytMediaKey(parsed);
+      try {
+        fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(parsed.canonicalUrl)}&format=json`)
+          .then(r => r.ok ? r.json() : null)
+          .then(info => {
+            if (info && info.title && ytMediaKey(parseYouTubeUrl(getActiveYoutubeUrl())) === reqKey) {
+              ytVideoTitle = info.title;
+              syncYtUI();
+            }
+          })
+          .catch(() => {});
+      } catch(_) {}
+    }
+    function applyIframeAttributes() {
+      try {
+        const iframe = ytPlayer && typeof ytPlayer.getIframe === 'function' ? ytPlayer.getIframe() : null;
+        if (iframe) {
+          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+        }
+      } catch(_) {}
+    }
+    function cancelYtFade() { if (ytFadeCancel) { ytFadeCancel(); ytFadeCancel = null; } }
+    function ytFadeTo(target, ms = 220) {
+      cancelYtFade();
+      return new Promise(res => {
+        try {
+          if (!ytReady || !ytPlayer || typeof ytPlayer.getVolume !== 'function' || typeof ytPlayer.setVolume !== 'function') { res(); return; }
+          const start = ytPlayer.getVolume();
+          const diff = target - start;
+          if (Math.abs(diff) < 1 || ms <= 0) { ytPlayer.setVolume(target); res(); return; }
+          let stopped = false;
+          ytFadeCancel = () => { stopped = true; res(); };
+          const t0 = performance.now();
+          const step = (t) => {
+            if (stopped) return;
+            const p = Math.min(1, (t - t0) / ms);
+            try { ytPlayer.setVolume(Math.round(start + diff * p)); } catch(_) {}
+            if (p < 1) requestAnimationFrame(step);
+            else { ytFadeCancel = null; res(); }
+          };
+          requestAnimationFrame(step);
+        } catch(_) { res(); }
+      });
+    }
+    function setYoutubeVolume(rawVol, { persist = true } = {}) {
+      const vol = Math.max(0, Math.min(100, parseInt(rawVol, 10) || 0));
+      if (data?.settings) data.settings.youtubeVolume = vol;
+      if (vol > 0 && ytIsMuted) {
+        ytIsMuted = false;
+        try { if (ytReady && ytPlayer && ytPlayer.unMute) ytPlayer.unMute(); } catch(_) {}
+      }
+      try { if (ytReady && ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(vol); } catch(_) {}
+      syncYtUI();
+      if (persist) {
+        clearTimeout(ytVolSaveTimer);
+        ytVolSaveTimer = setTimeout(() => { saveData().catch(() => {}); }, 300);
+      }
+    }
+    function toggleYtMute() {
+      ytIsMuted = !ytIsMuted;
+      try {
+        if (ytReady && ytPlayer) {
+          if (ytIsMuted && ytPlayer.mute) ytPlayer.mute();
+          else if (!ytIsMuted && ytPlayer.unMute) {
+            ytPlayer.unMute();
+            const vol = getSavedYoutubeVolume();
+            if (vol === 0) setYoutubeVolume(50, { persist: true });
+            else if (ytPlayer.setVolume) ytPlayer.setVolume(vol);
+          }
+        }
+      } catch(_) {}
+      syncYtUI();
+    }
+    function ytPlayNow() {
+      if (!ytReady || !ytPlayer) return;
+      cancelYtFade();
+      const targetVol = getSavedYoutubeVolume();
+      try {
+        if (!ytIsMuted && ytPlayer.unMute) ytPlayer.unMute();
+        if (ytPlayer.setVolume) ytPlayer.setVolume(ytIsMuted ? 0 : targetVol);
+        if (ytPlayer.playVideo) ytPlayer.playVideo();
+      } catch(_) {}
+      syncYtUI();
+    }
+    async function ytFadeOutPause(ms = 180) {
+      if (!ytReady || !ytPlayer) return;
+      const targetVol = getSavedYoutubeVolume();
+      try {
+        const st = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+        if (st === YT.PlayerState.PLAYING && ms > 0) await ytFadeTo(0, ms);
+        if (ytUserPaused && ytPlayer.pauseVideo) {
+          ytPlayer.pauseVideo();
+          if (ytPlayer.setVolume) ytPlayer.setVolume(targetVol);
+        }
+      } catch(_) {}
+      syncYtUI();
+    }
+    function onPlayerReady() {
+      ytReady = true;
+      ytCreatingPlayer = false;
+      applyIframeAttributes();
+      const vol = getSavedYoutubeVolume();
+      try {
+        if (ytPlayer.setVolume) ytPlayer.setVolume(vol);
+        if (ytLoadedParsed?.listId && ytPlayer.setLoop) ytPlayer.setLoop(true);
+        const vData = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+        if (vData && vData.title) ytVideoTitle = vData.title;
+      } catch(_) {}
+      if (ytWantPlay && !ytUserPaused) {
+        ytPlayNow();
+        clearTimeout(ytAutoplayWatchdog);
+        ytAutoplayWatchdog = setTimeout(() => {
+          if (ytWantPlay && !ytUserPaused && !isYtCurrentlyPlaying()) {
+            setYtFeedback('Trình duyệt tạm chặn tự phát — hãy bấm ▶️ thêm một lần để bật tiếng.', 'warn');
+            showSoundPermission('Trình duyệt cần xác nhận âm thanh — nhấn "Bật âm thanh" để phát nhạc nền.');
+          }
+        }, 2200);
+      }
+      syncYtUI();
+    }
+    function onPlayerStateChange(event) {
+      clearTimeout(ytAutoplayWatchdog);
+      try {
+        const vData = ytPlayer && ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+        if (vData && vData.title) ytVideoTitle = vData.title;
+      } catch(_) {}
+      if (event.data === YT.PlayerState.PLAYING) {
+        ytUserPaused = false;
+        hideSoundPermission();
+        setYtFeedback('Đang phát nhạc nền.', 'ok');
+      } else if (event.data === YT.PlayerState.BUFFERING) {
+        setYtFeedback('Đang tải luồng âm thanh...', 'sub');
+      } else if (event.data === YT.PlayerState.PAUSED) {
+        if (ytUserPaused) setYtFeedback('Đã tạm dừng.', 'sub');
+      } else if (event.data === YT.PlayerState.ENDED) {
+        if (!ytUserPaused) {
+          try {
+            if (ytLoadedParsed?.listId) ytPlayer.playVideoAt(0);
+            else { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); }
+          } catch(_) {}
+        }
+      }
+      syncYtUI();
+    }
+    function onPlayerError(event) {
+      clearTimeout(ytAutoplayWatchdog);
+      const code = event?.data;
+      const messages = {
+        2: 'Link / ID video YouTube không hợp lệ.',
+        5: 'Trình duyệt không phát được luồng video HTML5 này.',
+        100: 'Video đã bị xóa hoặc đang ở chế độ riêng tư.',
+        101: 'Chủ kênh đã tắt cho phép nhúng video này — hãy chọn video YouTube khác.',
+        150: 'Chủ kênh đã tắt cho phép nhúng video này — hãy chọn video YouTube khác.',
+        153: 'Lỗi cấu hình Referer (153). Hãy mở ứng dụng qua http://localhost thay vì file://.'
+      };
+      const msg = messages[code] || `Không thể phát video YouTube (mã lỗi ${code}).`;
+      ytWantPlay = false; ytUserPaused = true;
+      setYtFeedback(`❌ ${msg}`, 'err');
+      toast(msg, 4500);
+      syncYtUI();
+    }
+    async function updateYouTubePlayer({ autoplay = false } = {}) {
+      const parsed = parseYouTubeUrl(getActiveYoutubeUrl());
+      if (!parsed.valid) {
+        ytLoadedKey = ''; ytLoadedParsed = null; ytWantPlay = false;
+        try { if (ytReady && ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch(_) {}
+        if (isYtThumbnailUrl(data?.settings?.customBg)) {
+          data.settings.customBg = '';
+          try { await saveData(); } catch(_) {}
+          applyCustomBg();
+        }
+        hideSoundPermission();
+        syncYtUI();
+        return;
+      }
+      applyYtThumbnailIfEnabled(parsed.videoId);
+      fetchYtVideoTitle(parsed);
+      if (IS_FILE_PROTOCOL) { setYtFeedback(YT_FILE_PROTOCOL_MSG, 'warn'); syncYtUI(); return; }
+
+      const key = ytMediaKey(parsed);
+      if (autoplay) { ytWantPlay = true; ytUserPaused = false; }
+
+      if (ytReady && ytPlayer) {
+        if (ytLoadedKey !== key) {
+          ytLoadedKey = key;
+          ytLoadedParsed = parsed;
+          ytVideoTitle = '';
+          const vol = getSavedYoutubeVolume();
+          try {
+            if (ytPlayer.setVolume) ytPlayer.setVolume(vol);
+            if (parsed.listId) {
+              if (autoplay) ytPlayer.loadPlaylist({ listType: 'playlist', list: parsed.listId });
+              else ytPlayer.cuePlaylist({ listType: 'playlist', list: parsed.listId });
+              if (ytPlayer.setLoop) ytPlayer.setLoop(true);
+            } else {
+              if (autoplay) ytPlayer.loadVideoById(parsed.videoId);
+              else ytPlayer.cueVideoById(parsed.videoId);
+            }
+            if (autoplay) ytPlayNow();
+          } catch(err) { console.error('YouTube load error:', err); }
+        } else if (autoplay) {
+          ytPlayNow();
+        }
+        syncYtUI();
+        return;
+      }
+
+      if (ytCreatingPlayer) { syncYtUI(); return; }
+      ytCreatingPlayer = true;
+      try {
+        const ok = await ensureYouTubeAPI();
+        if (!ok || !window.YT || typeof window.YT.Player !== 'function') {
+          ytCreatingPlayer = false; syncYtUI(); return;
+        }
+        const container = document.getElementById('youtube-player-container');
+        if (!container) { ytCreatingPlayer = false; return; }
+        container.innerHTML = '<div id="youtube-player-mount"></div>';
+        const latestParsed = parseYouTubeUrl(getActiveYoutubeUrl());
+        if (!latestParsed.valid) { ytCreatingPlayer = false; syncYtUI(); return; }
+        ytLoadedKey = ytMediaKey(latestParsed);
+        ytLoadedParsed = latestParsed;
+
+        const playerVars = {
+          autoplay: (autoplay || ytWantPlay) ? 1 : 0,
+          controls: 1,
+          playsinline: 1,
+          rel: 0,
+          enablejsapi: 1,
+          origin: window.location.origin
+        };
+        if (latestParsed.listId) {
+          playerVars.listType = 'playlist';
+          playerVars.list = latestParsed.listId;
+        }
+        const opts = {
+          width: '280',
+          height: '158',
+          host: 'https://www.youtube.com',
+          playerVars,
+          events: { onReady: onPlayerReady, onStateChange: onPlayerStateChange, onError: onPlayerError }
+        };
+        if (latestParsed.videoId) opts.videoId = latestParsed.videoId;
+        ytPlayer = new YT.Player('youtube-player-mount', opts);
+        applyIframeAttributes();
+      } catch(err) {
+        console.error('YouTube init error:', err);
+        ytCreatingPlayer = false;
+      }
+      syncYtUI();
+    }
+    function toggleYtSound() {
+      try { ensureAudio(); } catch(_) {}
+      const parsed = parseYouTubeUrl(getActiveYoutubeUrl());
+      if (IS_FILE_PROTOCOL) {
+        setYtFeedback(YT_FILE_PROTOCOL_MSG, 'warn');
+        toast('YouTube chặn phát nhúng qua file:// (Lỗi 153). Hãy chạy qua http://localhost hoặc bấm ↗ mở YouTube.', 4500);
+        toggleYtPopover(true);
+        return;
+      }
+      if (!parsed.valid) {
+        toast('Chưa có link YouTube hợp lệ. Dán link rồi bấm Tải.');
+        toggleYtPopover(true);
+        const quickEl = document.getElementById('quickYtUrl');
+        if (quickEl) quickEl.focus();
+        return;
+      }
+      if (ytReady && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+        const targetKey = ytMediaKey(parsed);
+        if (ytLoadedKey !== targetKey) { updateYouTubePlayer({ autoplay: true }); return; }
+        const st = ytPlayer.getPlayerState();
+        if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING || !ytUserPaused) {
+          ytUserPaused = true; ytWantPlay = false;
+          setYtFeedback('Đã tạm dừng.', 'sub');
+          syncYtUI();
+          ytFadeOutPause();
+          toast('Đã tạm dừng nhạc nền.');
+        } else {
+          ytUserPaused = false; ytWantPlay = true;
+          if (getSavedYoutubeVolume() === 0) setYoutubeVolume(50, { persist: true });
+          ytPlayNow();
+          toast('Đang phát nhạc nền...');
+        }
+        return;
+      }
+      ytUserPaused = false; ytWantPlay = true;
+      setYtFeedback('Đang kết nối YouTube...', 'sub');
+      updateYouTubePlayer({ autoplay: true });
+      syncYtUI();
+    }
+
+    // === Flat Topics ===
+    async function ensureDefaultTopic() {
+      let defTopic = data.topics.find(t => t.id === DEFAULT_TOPIC_ID);
+      if (!defTopic) {
+        defTopic = {
+          id: DEFAULT_TOPIC_ID,
+          name: 'Mặc định',
+          _isSystem: true,
+          tasks: [],
+          stats: { totalMinutes: 0, sessionsCompleted: 0, tasksCompleted: 0 },
+          sessions: [],
+          timerState: { state: 'idle', prevState: null, remaining: 0, segmentTotal: 0, cycleIndex: 0 }
+        };
+        data.topics.unshift(defTopic);
+        try { await storageManager.add('topics', defTopic); } catch(_) {}
+      } else {
+        defTopic._isSystem = true;
+        defTopic.name = 'Mặc định';
+      }
+      return defTopic;
+    }
+    async function ensureValidSelection() {
+      await ensureDefaultTopic();
+      const set = data.settings;
+      const t = data.topics.find(x => x.id === set.selectedTopicId);
+      if (!t) {
+        set.selectedTopicId = DEFAULT_TOPIC_ID;
+        await saveData();
+      }
+    }
+    function getCurrentTopic() {
+      const tid = data?.settings?.selectedTopicId;
+      if (!tid) return null;
+      return data.topics.find(x => x.id === tid) || null;
+    }
+
+    // === Modals ===
+    function showInputModal(title, okCallback, defaultValue = '') {
+      $('#genericTitle').textContent = title;
+      $('#genericMessage').classList.add('hidden');
+      const input = $('#genericInput');
+      input.value = defaultValue;
+      input.classList.remove('hidden');
+      $('#modalGeneric').classList.add('show');
+      try { trapFocus($('#modalGeneric')); } catch(_) {}
+      input.focus(); input.select();
+      const cleanup = () => {
+        $('#modalGeneric').classList.remove('show');
+        $('#btnGenericOk').onclick = null; $('#btnGenericCancel').onclick = null; input.onkeydown = null;
+        try { releaseFocus(); } catch(_) {}
+      };
+      const okHandler = () => { const v = input.value.trim(); cleanup(); okCallback(v); };
+      $('#btnGenericOk').onclick = okHandler;
+      $('#btnGenericCancel').onclick = cleanup;
+      input.onkeydown = (e) => { if (e.key === 'Enter') okHandler(); if (e.key === 'Escape') cleanup(); };
+    }
+    function showConfirmModal(title, message, okCallback) {
+      $('#genericTitle').textContent = title;
+      const msgEl = $('#genericMessage');
+      msgEl.textContent = message;
+      msgEl.classList.remove('hidden');
+      $('#genericInput').classList.add('hidden');
+      $('#modalGeneric').classList.add('show');
+      try { trapFocus($('#modalGeneric')); } catch(_) {}
+      const cleanup = () => {
+        $('#modalGeneric').classList.remove('show');
+        $('#btnGenericOk').onclick = null; $('#btnGenericCancel').onclick = null;
+        try { releaseFocus(); } catch(_) {}
+      };
+      $('#btnGenericOk').onclick = () => { cleanup(); okCallback(true); };
+      $('#btnGenericCancel').onclick = () => { cleanup(); okCallback(false); };
+    }
+
+    function switchView(viewId, { persist = true } = {}) {
+      const target = ['timer', 'topics', 'stats'].includes(viewId) ? viewId : 'timer';
+      $$('.view').forEach(v => v.classList.remove('active'));
+      const viewEl = $(`#view-${target}`);
+      if (viewEl) viewEl.classList.add('active');
+      $$('.nav-btn').forEach(b => b.classList.remove('active'));
+      const navBtn = $(`.nav-btn[data-view="${target}"]`);
+      if (navBtn) navBtn.classList.add('active');
+      if (target === 'stats') {
+        renderStatsHistory();
+        renderDashboard();
+      }
+      if (persist && data?.settings && data.settings.currentView !== target) {
+        data.settings.currentView = target;
+        storageManager.updateSettings(data.settings).catch(() => {});
+      }
+    }
+
+    function renderTopics() {
+      const wrap = $('#topicsList');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      data.topics.forEach(topic => {
+        const isSelected = data.settings.selectedTopicId === topic.id;
+        const isSystemTopic = (topic.id === DEFAULT_TOPIC_ID || !!topic._isSystem);
+        const totalMin = Number(topic.stats?.totalMinutes || 0) || 0;
+        const sessionsCount = Number(topic.stats?.sessionsCompleted || 0) || 0;
+        const tasksTotal = Array.isArray(topic.tasks) ? topic.tasks.length : 0;
+        const tasksDone = Array.isArray(topic.tasks) ? topic.tasks.filter(x => x.isCompleted).length : 0;
+
+        const card = document.createElement('div');
+        card.className = 'topic-card' + (isSelected ? ' active' : '');
+        card.dataset.tid = topic.id;
+
+        const main = document.createElement('div');
+        main.className = 'topic-card-main';
+
+        const title = document.createElement('div');
+        title.className = 'topic-card-title';
+        const dot = document.createElement('span');
+        dot.className = 'topic-dot';
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = topic.name;
+        title.append(dot, nameSpan);
+
+        if (isSelected) {
+          const activePill = document.createElement('span');
+          activePill.className = 'topic-pill active-pill';
+          activePill.textContent = 'Đang chọn';
+          title.appendChild(activePill);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'topic-card-meta';
+        meta.textContent = `${formatDaysHoursMinutes(totalMin)} · ${sessionsCount} phiên · ${tasksDone}/${tasksTotal} nhiệm vụ`;
+
+        main.append(title, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'topic-card-actions';
+
+        if (!isSystemTopic) {
+          const bEdit = document.createElement('button');
+          bEdit.type = 'button';
+          bEdit.className = 'btn small ghost';
+          bEdit.textContent = '✏️';
+          bEdit.title = 'Đổi tên chủ đề';
+          bEdit.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showInputModal('Đổi tên Chủ đề', async (newName) => {
+              if (!newName) return;
+              topic.name = newName;
+              await storageManager.update('topics', topic);
+              renderTopics();
+              renderContextBadge();
+              renderDashboard();
+            }, topic.name);
+          });
+
+          const bDel = document.createElement('button');
+          bDel.type = 'button';
+          bDel.className = 'btn small danger';
+          bDel.textContent = '🗑️';
+          bDel.title = 'Xóa chủ đề';
+          bDel.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showConfirmModal('Xác nhận xóa', `Bạn có chắc muốn xóa Chủ đề "${topic.name}"? Lịch sử và nhiệm vụ của chủ đề này sẽ bị xóa.`, async (ok) => {
+              if (!ok) return;
+              data.topics = data.topics.filter(t => t.id !== topic.id);
+              if (data.settings.selectedTopicId === topic.id) {
+                data.settings.selectedTopicId = '';
+                await ensureValidSelection();
+                await timer.reset();
+              }
+              await storageManager.delete('topics', topic.id);
+              renderAll();
+              toast(`Đã xóa chủ đề "${topic.name}".`);
+            });
+          });
+          actions.append(bEdit, bDel);
+        }
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          selectTopic(topic.id);
+        });
+
+        card.append(main, actions);
+        wrap.appendChild(card);
+      });
+
+      if (window.Sortable) {
+        if (wrap._sortable) { try { wrap._sortable.destroy(); } catch(_) {} }
+        wrap._sortable = new Sortable(wrap, {
+          draggable: '.topic-card',
+          onEnd: async (evt) => {
+            if (evt.oldIndex === evt.newIndex) return;
+            const moved = data.topics.splice(evt.oldIndex, 1)[0];
+            data.topics.splice(evt.newIndex, 0, moved);
+            await saveData();
+            renderTopics();
+          }
+        });
+      }
+    }
+
+    async function addTopicFromInput() {
+      const inp = $('#newTopicInput');
+      const name = (inp ? inp.value : '').trim();
+      if (!name) {
+        toast('Vui lòng nhập tên chủ đề.');
+        if (inp) inp.focus();
+        return;
+      }
+      const newTopic = {
+        id: uid('t'),
+        name,
+        tasks: [],
+        stats: { totalMinutes: 0, sessionsCompleted: 0, tasksCompleted: 0 },
+        sessions: [],
+        timerState: { state: 'idle', prevState: null, remaining: 0, segmentTotal: 0, cycleIndex: 0 }
+      };
+      data.topics.push(newTopic);
+      await saveData();
+      if (inp) inp.value = '';
+      renderTopics();
+      renderDashboard();
+      toast(`Đã thêm chủ đề "${name}".`);
+    }
+
+    function selectTopic(topicId) {
+      const oldTopic = getCurrentTopic();
+      timer._stopTick();
+      if (oldTopic && timer.state !== 'idle') {
+        const isActiveRun = ['work', 'break', 'long_break'].includes(timer.state);
+        oldTopic.timerState = {
+          state: isActiveRun ? 'paused' : timer.state,
+          prevState: isActiveRun ? timer.state : timer.prevState,
+          remaining: timer.remaining,
+          segmentTotal: timer.segmentTotal,
+          cycleIndex: timer.cycleIndex
+        };
+      }
+      data.settings.selectedTopicId = topicId;
+      const newTopic = getCurrentTopic();
+      if (newTopic && newTopic.timerState && newTopic.timerState.state !== 'idle') {
+        timer.state = newTopic.timerState.state;
+        timer.prevState = newTopic.timerState.prevState || null;
+        timer.remaining = newTopic.timerState.remaining || 0;
+        timer.segmentTotal = newTopic.timerState.segmentTotal || 0;
+        timer.cycleIndex = newTopic.timerState.cycleIndex || 0;
+      } else {
+        timer.reset({ persist: false });
+      }
+      renderContextBadge();
+      renderTasks();
+      renderTopics();
+      renderStatsHistory();
+      renderDashboard();
+      timer.updateUI();
+      switchView('timer');
+      saveData().catch(() => {});
+    }
+
+    function renderContextBadge() {
+      const t = getCurrentTopic();
+      const name = t ? t.name : '(chưa chọn)';
+      const selectedContext = $('#selectedContext');
+      const currentName = $('#currentTopicName');
+      if (selectedContext) selectedContext.textContent = t ? `Chủ đề: ${t.name}` : 'Chưa chọn Chủ đề';
+      if (currentName) currentName.textContent = name;
+    }
+
+    function renderTasks() {
+      const t = getCurrentTopic();
+      const listEl = $('#tasksList');
+      const badgeEl = $('#tasksProgressBadge');
+      const fillEl = $('#tasksProgressFill');
+      const clearBtn = $('#btnClearDoneTasks');
+      if (!listEl) return;
+
+      const tasks = Array.isArray(t?.tasks) ? t.tasks : [];
+      const doneCount = tasks.filter(x => x.isCompleted).length;
+      const totalCount = tasks.length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      if (badgeEl) badgeEl.textContent = `${doneCount}/${totalCount} xong`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (clearBtn) clearBtn.classList.toggle('hidden', doneCount === 0);
+
+      listEl.innerHTML = '';
+      if (!t) {
+        listEl.innerHTML = '<li class="tasks-empty">Chọn một chủ đề để quản lý nhiệm vụ.</li>';
+        return;
+      }
+      if (tasks.length === 0) {
+        listEl.innerHTML = '<li class="tasks-empty">Chưa có công việc nào. Nhập phía trên để thêm nhiệm vụ cho phiên này!</li>';
+        return;
+      }
+
+      const ordered = [...tasks.filter(x => !x.isCompleted), ...tasks.filter(x => x.isCompleted)];
+      ordered.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'task-item' + (task.isCompleted ? ' completed' : '');
+
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.className = 'task-check';
+        chk.id = task.id;
+        chk.checked = !!task.isCompleted;
+        chk.title = task.isCompleted ? 'Đánh dấu chưa xong' : 'Đánh dấu đã hoàn thành';
+        chk.addEventListener('change', () => toggleTask(task.id));
+
+        const lbl = document.createElement('label');
+        lbl.className = 'task-text';
+        lbl.htmlFor = task.id;
+        lbl.textContent = task.text;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'task-del-btn';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Xóa nhiệm vụ';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteTask(task.id);
+        });
+
+        li.append(chk, lbl, delBtn);
+        listEl.appendChild(li);
+      });
+    }
+    async function addTask() {
+      const t = getCurrentTopic();
+      if (!t) { toast('Vui lòng chọn một Chủ đề trước.'); return; }
+      const input = $('#newTaskInput');
+      const text = (input ? input.value : '').trim();
+      if (!text) {
+        if (input) input.focus();
+        return;
+      }
+      if (!t.tasks) t.tasks = [];
+      t.tasks.push({ id: uid('task'), text, isCompleted: false, createdAt: todayISO() });
+      await saveData();
+      if (input) { input.value = ''; input.focus(); }
+      renderTasks();
+      renderTopics();
+    }
+    async function toggleTask(taskId) {
+      const t = getCurrentTopic();
+      if (!t || !t.tasks) return;
+      const task = t.tasks.find(x => x.id === taskId);
+      if (!task) return;
+      task.isCompleted = !task.isCompleted;
+      t.stats.tasksCompleted = t.tasks.filter(x => x.isCompleted).length;
+      await saveData();
+      renderTasks();
+      renderStatsHistory();
+      renderDashboard();
+      renderTopics();
+    }
+    async function deleteTask(taskId) {
+      const t = getCurrentTopic();
+      if (!t || !t.tasks) return;
+      t.tasks = t.tasks.filter(x => x.id !== taskId);
+      t.stats.tasksCompleted = t.tasks.filter(x => x.isCompleted).length;
+      await saveData();
+      renderTasks();
+      renderStatsHistory();
+      renderDashboard();
+      renderTopics();
+    }
+    async function clearDoneTasks() {
+      const t = getCurrentTopic();
+      if (!t || !t.tasks) return;
+      t.tasks = t.tasks.filter(x => !x.isCompleted);
+      t.stats.tasksCompleted = 0;
+      await saveData();
+      renderTasks();
+      renderStatsHistory();
+      renderDashboard();
+      renderTopics();
+      toast('Đã dọn các nhiệm vụ đã hoàn thành.');
+    }
+
+    // === Stats & Today Summary ===
+    function computeTodayStats() {
+      const todayKey = localDateKey(new Date());
+      let sessions = 0, minutes = 0;
+      (data?.topics || []).forEach(t => {
+        (t.sessions || []).forEach(sess => {
+          if (localDateKey(sess.dateISO) === todayKey) {
+            sessions += 1;
+            minutes += Number(sess.durationMinutes ?? sess.workMinutes ?? 0) || 0;
+          }
+        });
+      });
+      return { sessions, minutes };
+    }
+    function renderTodayBadge() {
+      const el = $('#todaySummaryBadge');
+      if (!el) return;
+      const { sessions, minutes } = computeTodayStats();
+      el.textContent = `Hôm nay: ${sessions} phiên · ${formatDaysHoursMinutes(minutes)}`;
+    }
+    function renderStatsHistory() {
+      renderTodayBadge();
+      const t = getCurrentTopic();
+      const statTotal = $('#statTotal'), statSessions = $('#statSessions'), statTasks = $('#statTasks'), list = $('#historyList');
+      if (!statTotal || !statSessions || !statTasks || !list) return;
+      if (!t) {
+        statTotal.textContent = '0 phút'; statSessions.textContent = '0'; statTasks.textContent = '0';
+        list.innerHTML = '<div class="tiny">Chưa có dữ liệu</div>';
+        return;
+      }
+      const total = (t.stats && t.stats.totalMinutes) || 0;
+      const count = (t.stats && t.stats.sessionsCompleted) || 0;
+      const tasksDone = t.tasks ? t.tasks.filter(x => x.isCompleted).length : 0;
+      statTotal.textContent = formatDaysHoursMinutes(total);
+      statSessions.textContent = String(count);
+      statTasks.textContent = String(tasksDone);
+
+      list.innerHTML = '';
+      const sessions = Array.isArray(t.sessions) ? t.sessions : [];
+      if (sessions.length === 0) {
+        list.innerHTML = '<div class="tiny">Chưa có phiên nào được ghi nhận cho chủ đề này.</div>';
+        return;
+      }
+      sessions.forEach(sess => {
+        const row = document.createElement('div');
+        row.className = 'hist-item';
+        const date = sess.dateISO ? new Date(sess.dateISO) : new Date();
+        const dur = sess.durationMinutes ?? sess.workMinutes ?? 0;
+        row.innerHTML = `<div class="hist-meta">${date.toLocaleString('vi-VN')} · <strong>${dur} phút</strong> · Mode ${escapeHTML(sess.mode || '')}</div>`;
+        list.appendChild(row);
+      });
+    }
+    function renderDashboard() {
+      const items = (data?.topics || []).map(t => ({
+        tid: t.id,
+        topic: t.name,
+        m: t.stats?.totalMinutes || 0,
+        c: t.stats?.sessionsCompleted || 0,
+        t: t.tasks ? t.tasks.filter(x => x.isCompleted).length : (t.stats?.tasksCompleted || 0)
+      }));
+      const totalM = items.reduce((a, b) => a + b.m, 0);
+      const totalC = items.reduce((a, b) => a + b.c, 0);
+      const totalT = items.reduce((a, b) => a + b.t, 0);
+      const today = computeTodayStats();
+
+      const summaryEl = $('#statsOverviewSummary');
+      if (summaryEl) {
+        summaryEl.innerHTML = `<strong>Hôm nay:</strong> ${today.sessions} phiên (${formatDaysHoursMinutes(today.minutes)}) &nbsp;|&nbsp; <strong>Tích lũy:</strong> ${formatDaysHoursMinutes(totalM)} · ${totalC} phiên · ${totalT} nhiệm vụ`;
+      }
+      const contentEl = $('#dashboardContent');
+      if (!contentEl) return;
+      if (items.length === 0) {
+        contentEl.innerHTML = '<div class="tiny">Chưa có chủ đề nào.</div>';
+        return;
+      }
+      let tableHTML = `<table class="dashboard-table"><thead><tr><th>Chủ đề</th><th>Tổng thời gian</th><th>Số phiên</th><th>Nhiệm vụ</th></tr></thead><tbody>`;
+      items.forEach(item => {
+        tableHTML += `<tr data-tid="${escapeHTML(item.tid)}" title="Nhấn để chuyển sang ${escapeHTML(item.topic)}"><td>${escapeHTML(item.topic)}</td><td>${formatDaysHoursMinutes(item.m)}</td><td>${item.c}</td><td>${item.t}</td></tr>`;
+      });
+      tableHTML += '</tbody></table>';
+      contentEl.innerHTML = tableHTML;
+      contentEl.querySelectorAll('tbody tr').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const { tid } = tr.dataset;
+          if (tid) selectTopic(tid);
+        });
+      });
+    }
+
+    // === Timer Engine ===
+    const TIMER_CIRCUMFERENCE = 2 * Math.PI * 45;
+    const timer = {
+      state: 'idle', prevState: null, tickHandle: null, _worker: null, expectedEnd: null,
+      remaining: 0, segmentTotal: 0, cyclesTarget: 4, cycleIndex: 0, mode: 'A',
+      async setPreset(p, { silent = false } = {}) {
+        const st = data.settings;
+        this.mode = p;
+        this.cyclesTarget = (p === 'A' ? st.cyclesA : (p === 'B' ? st.cyclesB : 0));
+        st.preset = p;
+        if (!silent) await saveData();
+        if (this.state === 'idle') this.reset({ persist: false });
+      },
+      currentDurations() {
+        const d = data.settings.durations;
+        if (this.mode === 'A') return { work: d.A_work, short: d.A_short, long: d.A_long };
+        if (this.mode === 'B') return { work: d.B_work, short: d.B_short, long: d.B_long };
+        return { work: 0, short: 0, long: 0 };
+      },
+      currentConfig() {
+        const s = data.settings;
+        if (this.mode === 'A') return { cycles: s.cyclesA, interval: s.longBreakIntervalA };
+        if (this.mode === 'B') return { cycles: s.cyclesB, interval: s.longBreakIntervalB };
+        return { cycles: 0, interval: 0 };
+      },
+      updateUI() {
+        const badge = $('#stateBadge');
+        const progressCircle = $('.timer-circle-progress');
+        const container = $('.timer-circle-container');
+        if (!badge || !progressCircle || !container) return;
+        const isFlowMode = (this.mode === 'C');
+        const isIdle = (this.state === 'idle');
+        const isRunning = ['work', 'break', 'long_break'].includes(this.state);
+        const isFlowWork = (isFlowMode && this.state === 'work');
+
+        $('#btnStart').classList.toggle('hidden', !isIdle);
+        $('#btnFinishFlow').classList.toggle('hidden', !isFlowWork);
+        const btnPause = $('#btnPause');
+        if (btnPause) {
+          btnPause.classList.toggle('hidden', !isRunning);
+          btnPause.classList.toggle('acc', !isFlowWork);
+        }
+        $('#btnResume').classList.toggle('hidden', this.state !== 'paused');
+        $('#btnSkip').classList.toggle('hidden', isIdle || isFlowWork);
+        $('#btnReset').classList.toggle('hidden', isIdle && this.cycleIndex === 0);
+
+        let currentColor = 'var(--muted)';
+        let stateLabel = 'SẴN SÀNG';
+        if (this.state === 'work') {
+          stateLabel = isFlowMode ? 'LÀM VIỆC (FLOW)' : 'LÀM VIỆC';
+          badge.className = 'badge state work';
+          currentColor = isFlowMode ? 'var(--acc-2)' : 'var(--acc)';
+        } else if (this.state === 'break') {
+          stateLabel = 'NGHỈ NGẮN';
+          badge.className = 'badge state break';
+          currentColor = 'var(--warn)';
+        } else if (this.state === 'long_break') {
+          stateLabel = 'NGHỈ DÀI';
+          badge.className = 'badge state long';
+          currentColor = 'var(--danger)';
+        } else if (this.state === 'paused') {
+          stateLabel = 'TẠM DỪNG';
+          badge.className = 'badge';
+          if (isFlowMode && this.prevState === 'work') currentColor = 'var(--acc-2)';
+        } else {
+          badge.className = 'badge';
+        }
+        badge.textContent = stateLabel;
+
+        container.classList.remove('finished');
+        progressCircle.style.stroke = currentColor;
+
+        const mmss = formatMMSS(this.remaining);
+        const timeEl = $('#timeDisplay');
+        if (timeEl) {
+          timeEl.textContent = mmss;
+          timeEl.classList.toggle('long-time', mmss.length > 5);
+        }
+        const draggableTimer = $('#draggableTimer');
+        if (draggableTimer) draggableTimer.textContent = mmss;
+
+        document.title = (this.state === 'idle') ? 'Pomodoro Study App' : `${mmss} · ${stateLabel} — Pomodoro Study`;
+
+        let offset = TIMER_CIRCUMFERENCE;
+        if (isFlowMode && (this.state === 'work' || (this.state === 'paused' && this.prevState === 'work'))) {
+          const dialSec = 3600;
+          const flowProgress = this.remaining > 0 ? Math.max(0.025, ((this.remaining % dialSec) || dialSec) / dialSec) : 0.025;
+          offset = TIMER_CIRCUMFERENCE * (1 - flowProgress);
+        } else if (this.state !== 'idle' && this.segmentTotal > 0) {
+          offset = TIMER_CIRCUMFERENCE - (this.remaining / this.segmentTotal) * TIMER_CIRCUMFERENCE;
+        }
+        progressCircle.style.strokeDasharray = TIMER_CIRCUMFERENCE;
+        progressCircle.style.strokeDashoffset = Number.isNaN(offset) ? TIMER_CIRCUMFERENCE : offset;
+
+        const cyc = $('#cycleInfo');
+        if (cyc) {
+          const cfg = this.currentConfig();
+          cyc.textContent = `Chu kỳ ${this.cycleIndex}/${cfg.cycles}`;
+          cyc.classList.toggle('hidden', isFlowMode);
+        }
+        const bs = $('#breakSuggestionDisplay');
+        if (bs) bs.classList.toggle('hidden', isFlowMode && this.state === 'work');
+      },
+      persistTimerState() {
+        try {
+          const t = getCurrentTopic();
+          if (!t) return;
+          t.timerState = { state: this.state, prevState: this.prevState, remaining: this.remaining, segmentTotal: this.segmentTotal, cycleIndex: this.cycleIndex };
+        } catch(_) {}
+      },
+      _stopTick() {
+        if (this.tickHandle) { clearInterval(this.tickHandle); this.tickHandle = null; }
+        if (this._worker) {
+          try { this._worker.postMessage('stop'); this._worker.terminate(); } catch(_) {}
+          this._worker = null;
+        }
+      },
+      _onTick() {
+        const now = Date.now();
+        if (this.mode === 'C' && this.state === 'work') {
+          const newRemaining = Math.max(0, Math.round((now - this.expectedEnd) / 1000));
+          if (this.remaining !== newRemaining) {
+            this.remaining = newRemaining;
+            this.updateUI();
+            this.persistTimerState();
+          }
+        } else {
+          const newRemaining = Math.max(0, Math.round((this.expectedEnd - now) / 1000));
+          if (this.remaining !== newRemaining) {
+            this.remaining = newRemaining;
+            this.updateUI();
+            this.persistTimerState();
+          }
+          if (this.remaining <= 0) {
+            this._stopTick();
+            this._onFinishSegment();
+          }
+        }
+      },
+      _startTick() {
+        this._stopTick();
+        if (this.mode === 'C' && this.state === 'work') {
+          this.expectedEnd = Date.now() - (this.remaining * 1000);
+        } else {
+          this.expectedEnd = Date.now() + (this.remaining * 1000);
+        }
+        try {
+          const workerCode = `let i=null;self.onmessage=function(e){if(e.data==='start'){i=setInterval(()=>self.postMessage('tick'),250);}else if(e.data==='stop'){clearInterval(i);}};`;
+          const blobUrl = URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' }));
+          this._worker = new Worker(blobUrl);
+          URL.revokeObjectURL(blobUrl);
+          this._worker.onmessage = () => this._onTick();
+          this._worker.onerror = () => {
+            this._stopTick();
+            this.tickHandle = setInterval(() => this._onTick(), 250);
+          };
+          this._worker.postMessage('start');
+        } catch(_) {
+          this.tickHandle = setInterval(() => this._onTick(), 250);
+        }
+      },
+      _onFinishSegment() {
+        const finishedState = this.state;
+        if (finishedState === 'work') {
+          const t = getCurrentTopic();
+          if (t) {
+            const duration = this.currentDurations().work;
+            t.stats.totalMinutes = (t.stats.totalMinutes || 0) + duration;
+            t.stats.sessionsCompleted = (t.stats.sessionsCompleted || 0) + 1;
+            const newSession = { id: uid('sess'), dateISO: todayISO(), durationMinutes: duration, mode: this.mode };
+            if (!t.sessions) t.sessions = [];
+            t.sessions.unshift(newSession);
+            saveData();
+            renderStatsHistory();
+            renderDashboard();
+            renderTopics();
+          }
+          this.cycleIndex++;
+          const cfg = this.currentConfig();
+          const isLongNext = (this.cycleIndex > 0 && cfg.interval > 0 && this.cycleIndex % cfg.interval === 0);
+          playSound(isLongNext ? 'long_end' : 'work_end');
+        } else {
+          playSound('break_end');
+        }
+
+        const container = $('.timer-circle-container');
+        if (container) container.classList.add('finished');
+
+        if (data.settings.autoStartNext) {
+          if (finishedState === 'work') this.beginBreak();
+          else this.beginWork();
+        } else {
+          this._stopTick();
+          this.state = 'idle';
+          this.prevState = null;
+          const idleSec = (this.mode === 'C') ? 0 : (this.currentDurations().work * 60);
+          this.remaining = idleSec;
+          this.segmentTotal = idleSec;
+          this.updateUI();
+          this.persistTimerState();
+          toast('Phiên đã hoàn thành! Nhấn Bắt đầu để tiếp tục.');
+        }
+      },
+      beginWork() {
+        this.prevState = this.state;
+        this.state = 'work';
+        if (this.mode === 'C') {
+          this.segmentTotal = 0;
+          if (this.prevState !== 'paused') this.remaining = 0;
+        } else {
+          const d = this.currentDurations().work * 60;
+          this.segmentTotal = d;
+          if (this.prevState !== 'paused') this.remaining = d;
+        }
+        const suggestionEl = $('#breakSuggestionDisplay');
+        if (suggestionEl) suggestionEl.textContent = '';
+        this._startTick();
+        this.updateUI();
+        this.persistTimerState();
+      },
+      finishFlowSession() {
+        if (this.mode !== 'C' || this.state !== 'work') return;
+        this._stopTick();
+        const ratio = Math.max(1, parseInt(data.settings.flowtimeBreakRatio ?? 5, 10));
+        const workSec = Math.max(0, this.remaining | 0);
+        const restSec = Math.max(60, Math.floor(workSec / ratio));
+        try {
+          const t = getCurrentTopic();
+          if (t) {
+            const minutes = Math.max(1, Math.round(workSec / 60));
+            t.stats.totalMinutes = (t.stats.totalMinutes || 0) + minutes;
+            t.stats.sessionsCompleted = (t.stats.sessionsCompleted || 0) + 1;
+            const newSession = { id: uid('sess'), dateISO: todayISO(), durationMinutes: minutes, mode: this.mode };
+            if (!t.sessions) t.sessions = [];
+            t.sessions.unshift(newSession);
+            saveData();
+            renderStatsHistory();
+            renderDashboard();
+            renderTopics();
+          }
+        } catch(_) {}
+        playSound('work_end');
+        this.state = 'break';
+        this.segmentTotal = restSec;
+        this.remaining = restSec;
+        const suggestionEl = $('#breakSuggestionDisplay');
+        if (suggestionEl) {
+          const idx = Math.floor(Math.random() * breakSuggestions.length);
+          suggestionEl.textContent = `💡 Gợi ý: ${breakSuggestions[idx]}`;
+        }
+        this._startTick();
+        this.updateUI();
+        this.persistTimerState();
+        toast(`Nghỉ ${Math.round(restSec / 60)} phút theo Flowtime (1/${ratio}).`);
+      },
+      beginBreak() {
+        this.prevState = this.state;
+        const config = this.currentConfig();
+        const durations = this.currentDurations();
+        if (this.cycleIndex > 0 && config.interval > 0 && this.cycleIndex % config.interval === 0) {
+          this.state = 'long_break';
+          const d = durations.long * 60;
+          this.segmentTotal = d;
+          if (this.prevState !== 'paused') this.remaining = d;
+          toast('Tuyệt vời! Đã đến lúc nghỉ dài.');
+        } else {
+          this.state = 'break';
+          const d = durations.short * 60;
+          this.segmentTotal = d;
+          if (this.prevState !== 'paused') this.remaining = d;
+        }
+        const suggestionEl = $('#breakSuggestionDisplay');
+        if (suggestionEl) {
+          const idx = Math.floor(Math.random() * breakSuggestions.length);
+          suggestionEl.textContent = `💡 Gợi ý: ${breakSuggestions[idx]}`;
+        }
+        this._startTick();
+        this.updateUI();
+        this.persistTimerState();
+      },
+      async start() {
+        if (!getCurrentTopic()) {
+          await ensureValidSelection();
+          renderContextBadge();
+        }
+        try { ensureAudio(); } catch(_) {}
+        if (this.mode === 'C' && this.state === 'idle') {
+          this.state = 'work'; this.remaining = 0; this.segmentTotal = 0; this.cycleIndex = 0;
+          this._startTick(); this.updateUI();
+        } else if (this.state === 'idle') {
+          this.cycleIndex = this.cycleIndex || 0;
+          this.beginWork();
+        } else if (this.state === 'paused') {
+          await this.resume();
+        }
+        this.persistTimerState();
+      },
+      async pause() {
+        if (!['work', 'break', 'long_break'].includes(this.state)) return;
+        this._stopTick();
+        this.prevState = this.state;
+        this.state = 'paused';
+        this.updateUI();
+        this.persistTimerState();
+      },
+      async resume() {
+        if (this.state !== 'paused') return;
+        this.state = this.prevState || 'work';
+        this._startTick();
+        this.updateUI();
+        this.persistTimerState();
+      },
+      async skip() {
+        if (this.state === 'idle') { toast('Đồng hồ đang ở trạng thái sẵn sàng.'); return; }
+        if (this.state === 'paused') this.state = this.prevState || 'work';
+        if (this.mode === 'C' && this.state === 'work') { this.finishFlowSession(); return; }
+        this._stopTick();
+        this.remaining = 0;
+        this._onFinishSegment();
+        this.persistTimerState();
+      },
+      async reset({ persist = true } = {}) {
+        this._stopTick();
+        this.state = 'idle';
+        this.prevState = null;
+        const idleSec = (this.mode === 'C') ? 0 : (this.currentDurations().work * 60);
+        this.remaining = idleSec;
+        this.segmentTotal = idleSec;
+        this.cycleIndex = 0;
+        const suggestionEl = $('#breakSuggestionDisplay');
+        if (suggestionEl) suggestionEl.textContent = '';
+        this.updateUI();
+        if (persist) this.persistTimerState();
+      }
+    };
+
+    // === Settings Modal ===
+    function loadEditingPresetFields() {
+      const s = data.settings, d = s.durations;
+      const pomodoroWrap = $('#settings-pomodoro'), flowWrap = $('#settings-flowtime');
+      if (pomodoroWrap && flowWrap) {
+        const isFlow = (editingPreset === 'C');
+        pomodoroWrap.classList.toggle('hidden', isFlow);
+        flowWrap.classList.toggle('hidden', !isFlow);
+      }
+      if (editingPreset === 'A') {
+        $('#set_work').value = d.A_work;
+        $('#set_short').value = d.A_short;
+        $('#set_long').value = d.A_long;
+        $('#set_cycles').value = s.cyclesA;
+        $('#set_interval').value = s.longBreakIntervalA;
+      } else if (editingPreset === 'B') {
+        $('#set_work').value = d.B_work;
+        $('#set_short').value = d.B_short;
+        $('#set_long').value = d.B_long;
+        $('#set_cycles').value = s.cyclesB;
+        $('#set_interval').value = s.longBreakIntervalB;
+      } else if (editingPreset === 'C') {
+        $('#set_flowRatio').value = s.flowtimeBreakRatio ?? 5;
+      }
+    }
+    function highlightPresetSelector() {
+      $$('#timerPresetSelector button').forEach(btn => {
+        const isActive = btn.dataset.presetTarget === editingPreset;
+        btn.classList.toggle('acc', isActive);
+        btn.classList.toggle('ghost', !isActive);
+      });
+    }
+    function openSettings() {
+      const s = data.settings;
+      editingPreset = s.preset || 'A';
+      loadEditingPresetFields();
+      highlightPresetSelector();
+
+      $('#set_autoStartNext').checked = !!s.autoStartNext;
+
+      $('#set_theme_color').value = s.theme || 'default';
+      const op = clampFloat(s.panelOpacity, 0.1, 1, 0.82);
+      $('#set_panelOpacity').value = op;
+      $('#panelOpacityVal').textContent = `${Math.round(op * 100)}%`;
+
+      $('#set_soundOn').checked = (s.soundOn !== false);
+      $('#set_theme').value = ['beep', 'chime', 'bell'].includes(s.soundTheme) ? s.soundTheme : 'beep';
+      const soundPct = Math.round(clampFloat(s.volume, 0, 1, 0.8) * 100);
+      $('#set_volume').value = soundPct;
+      $('#soundVolVal').textContent = `${soundPct}%`;
+
+      const activeUrl = getActiveYoutubeUrl();
+      $('#set_youtubeUrl').value = activeUrl || '';
+      const parsedYt = parseYouTubeUrl(activeUrl);
+      $('#btnToggleYtSound').disabled = !parsedYt.valid;
+      if ($('#ytUrlFeedback')) {
+        $('#ytUrlFeedback').textContent = IS_FILE_PROTOCOL ? YT_FILE_PROTOCOL_MSG : '';
+        if (IS_FILE_PROTOCOL) $('#ytUrlFeedback').style.color = 'var(--warn)';
+      }
+      const savedYtVol = getSavedYoutubeVolume();
+      $('#ytSoundVolume').value = savedYtVol;
+      $('#ytSoundVolText').textContent = `${savedYtVol}%`;
+      $('#set_ytThumbAsBg').checked = !!s.useYtThumbnailAsBg;
+      syncYtUI();
+
+      $('#modalSettings').classList.add('show');
+      try { trapFocus($('#modalSettings')); } catch(_) {}
+    }
+    function closeSettings() {
+      $('#modalSettings').classList.remove('show');
+      try { releaseFocus(); } catch(_) {}
+      // Khôi phục preview nếu người dùng chưa nhấn Lưu
+      applyTheme();
+      applyPanelOpacity();
+    }
+    async function setDefaults() {
+      data.settings.durations = { A_work: 25, A_short: 5, A_long: 15, B_work: 50, B_short: 10, B_long: 30 };
+      data.settings.cyclesA = 4; data.settings.longBreakIntervalA = 4;
+      data.settings.cyclesB = 4; data.settings.longBreakIntervalB = 4;
+      data.settings.flowtimeBreakRatio = 5;
+      data.settings.preset = 'A';
+      data.settings.soundOn = true;
+      data.settings.volume = 0.8;
+      data.settings.soundTheme = 'beep';
+      data.settings.panelOpacity = 0.82;
+      await saveData();
+      await timer.setPreset('A', { silent: true });
+      renderAll();
+      openSettings();
+      toast('Đã khôi phục mặc định.');
+    }
+    async function saveSettings() {
+      const s = data.settings;
+      const d = s.durations;
+      if (editingPreset === 'A') {
+        d.A_work = clampInt($('#set_work').value, 1, 999);
+        d.A_short = clampInt($('#set_short').value, 1, 999);
+        d.A_long = clampInt($('#set_long').value, 1, 999);
+        s.cyclesA = clampInt($('#set_cycles').value, 1, 12);
+        s.longBreakIntervalA = clampInt($('#set_interval').value, 2, 12);
+      } else if (editingPreset === 'B') {
+        d.B_work = clampInt($('#set_work').value, 1, 999);
+        d.B_short = clampInt($('#set_short').value, 1, 999);
+        d.B_long = clampInt($('#set_long').value, 1, 999);
+        s.cyclesB = clampInt($('#set_cycles').value, 1, 12);
+        s.longBreakIntervalB = clampInt($('#set_interval').value, 2, 12);
+      } else if (editingPreset === 'C') {
+        s.flowtimeBreakRatio = clampInt($('#set_flowRatio').value, 1, 20);
+      }
+
+      s.autoStartNext = !!$('#set_autoStartNext').checked;
+
+      s.theme = $('#set_theme_color').value;
+      s.panelOpacity = clampFloat($('#set_panelOpacity').value, 0.1, 1, 0.82);
+
+      s.soundOn = !!$('#set_soundOn').checked;
+      const sndTheme = $('#set_theme').value;
+      s.soundTheme = ['beep', 'chime', 'bell'].includes(sndTheme) ? sndTheme : 'beep';
+      s.volume = clampFloat(parseInt($('#set_volume').value, 10) / 100, 0, 1, 0.8);
+
+      const newYtUrl = $('#set_youtubeUrl').value.trim();
+      const prevYtUrl = (s.youtubeUrl || '').trim();
+      s.youtubeUrl = newYtUrl;
+      s.useYtThumbnailAsBg = !!$('#set_ytThumbAsBg').checked;
+      const parsedVol = parseInt($('#ytSoundVolume').value, 10);
+      s.youtubeVolume = Number.isNaN(parsedVol) ? 80 : Math.max(0, Math.min(100, parsedVol));
+
+      if (s.theme === 'light' || s.theme === 'pastel') {
+        s.useYtThumbnailAsBg = false;
+        if (isYtThumbnailUrl(s.customBg)) s.customBg = '';
+      } else if (!s.useYtThumbnailAsBg && isYtThumbnailUrl(s.customBg)) {
+        s.customBg = '';
+      }
+
+      sessionYoutubeUrl = newYtUrl;
+      setYoutubeVolume(s.youtubeVolume, { persist: false });
+
+      await saveData();
+      applyTheme();
+      if (s.useYtThumbnailAsBg && parseYouTubeUrl(newYtUrl).videoId) {
+        applyYtThumbnailIfEnabled(parseYouTubeUrl(newYtUrl).videoId);
+      }
+      applyPanelOpacity();
+      updatePresetButtonsText();
+      await timer.setPreset(s.preset, { silent: true });
+
+      if (newYtUrl !== prevYtUrl) {
+        await updateYouTubePlayer({ autoplay: false });
+      }
+      syncYtUI();
+
+      $('#modalSettings').classList.remove('show');
+      try { releaseFocus(); } catch(_) {}
+      toast('Đã lưu cài đặt.');
+    }
+
+    // === UI Rendering & Helpers ===
+    function toggleBackgroundView() {
+      toggleYtPopover(false);
+      const body = document.body;
+      body.classList.toggle('bg-view-mode');
+      const isActive = body.classList.contains('bg-view-mode');
+      const btn = $('#btnToggleBg');
+      if (!btn) return;
+      if (isActive) {
+        btn.title = 'Hiện giao diện';
+        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
+      } else {
+        btn.title = 'Ẩn giao diện (Chế độ Zen)';
+        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      }
+    }
+    function updatePresetButtonsText() {
+      const s = data.settings;
+      const btnA = $('#btnPresetA'), btnB = $('#btnPresetB'), btnC = $('#btnPresetC');
+      if (btnA) btnA.textContent = `${s.cyclesA}×${s.durations.A_work} (A)`;
+      if (btnB) btnB.textContent = `${s.cyclesB}×${s.durations.B_work} (B)`;
+      if (btnC) btnC.textContent = '🌊 Flow';
+    }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => toast(`Không thể bật toàn màn hình: ${err.message}`));
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+    function updateFullscreenButton() {
+      const btn = $('#btnFullscreen');
+      if (!btn) return;
+      if (document.fullscreenElement) { btn.textContent = '↙️'; btn.title = 'Thoát toàn màn hình'; }
+      else { btn.textContent = '↗️'; btn.title = 'Toàn màn hình'; }
+    }
+    function renderAll() {
+      updatePresetButtonsText();
+      const currentPreset = data.settings.preset;
+      $$('.presets button').forEach(button => {
+        const isSelected = button.dataset.preset === currentPreset;
+        button.classList.toggle('acc', isSelected);
+        button.classList.toggle('ghost', !isSelected);
+        button.setAttribute('aria-pressed', String(isSelected));
+      });
+      timer.setPreset(currentPreset, { silent: true });
+      timer.updateUI();
+      renderTopics();
+      renderContextBadge();
+      renderStatsHistory();
+      renderDashboard();
+      applyTheme();
+      applyPanelOpacity();
+      renderTasks();
+      updateFullscreenButton();
+      switchView(data.settings.currentView, { persist: false });
+    }
+
+    // === Event Binding ===
+    function bindEvents() {
+      on($('#selectedContext'), 'click', () => switchView('topics'));
+      on($('#btnToggleBg'), 'click', toggleBackgroundView);
+      on($('#btnFullscreen'), 'click', toggleFullScreen);
+      document.addEventListener('fullscreenchange', updateFullscreenButton);
+
+      on($('#btnAddTopic'), 'click', addTopicFromInput);
+      on($('#newTopicInput'), 'keydown', (e) => { if (e.key === 'Enter') addTopicFromInput(); });
+
+      on($('#btnExport'), 'click', () => storageManager.exportData(data));
+      on($('#importFile'), 'change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        storageManager.importData(f).then(async (d) => {
+          normalizeDataStructure(d);
+          data = window.data = d;
+          await ensureValidSelection();
+          await saveData();
+          sessionYoutubeUrl = data.settings.youtubeUrl || '';
+          const quickEl = $('#quickYtUrl');
+          if (quickEl) quickEl.value = sessionYoutubeUrl;
+          renderAll();
+          await updateYouTubePlayer({ autoplay: false });
+          toast('Đã nhập và lưu dữ liệu thành công!');
+        }).catch(err => toast('Nhập thất bại: ' + err.message));
+        e.target.value = null;
+      });
+
+      on($('#btnSettings'), 'click', openSettings);
+      on($('#btnCloseSettings'), 'click', closeSettings);
+      on($('#btnSaveSettings'), 'click', saveSettings);
+      on($('#btnDefaults'), 'click', setDefaults);
+
+      on($('#set_theme_color'), 'input', (e) => {
+        const selectedTheme = e.target.value;
+        applyTheme(selectedTheme);
+        const ytThumbCheckbox = $('#set_ytThumbAsBg');
+        if (selectedTheme === 'light' || selectedTheme === 'pastel') {
+          if (ytThumbCheckbox) ytThumbCheckbox.checked = false;
+          toast('Đã tắt nền YouTube để hợp với theme sáng.', 2000);
+        } else if (ytThumbCheckbox && ytThumbCheckbox.checked) {
+          const vid = getActiveVideoId();
+          if (vid) applyYtThumbnailIfEnabled(vid);
+        }
+      });
+      on($('#set_panelOpacity'), 'input', (e) => {
+        const val = clampFloat(e.target.value, 0.1, 1, 0.82);
+        $('#panelOpacityVal').textContent = `${Math.round(val * 100)}%`;
+        applyPanelOpacity(val);
+      });
+      on($('#set_volume'), 'input', (e) => {
+        const pct = clampInt(e.target.value, 0, 100);
+        $('#soundVolVal').textContent = `${pct}%`;
+      });
+      on($('#btnTestSound'), 'click', () => {
+        const prevOn = data.settings.soundOn;
+        const prevVol = data.settings.volume;
+        const prevTheme = data.settings.soundTheme;
+        data.settings.soundOn = true;
+        data.settings.volume = clampFloat(parseInt($('#set_volume').value, 10) / 100, 0, 1, 0.8);
+        data.settings.soundTheme = $('#set_theme').value;
+        ensureAudio();
+        playSound('work_end');
+        data.settings.soundOn = prevOn;
+        data.settings.volume = prevVol;
+        data.settings.soundTheme = prevTheme;
+      });
+
+      on($('#uploadBg'), 'change', (e) => {
+        handleFileUpload(e.target.files[0], async (id) => {
+          data.settings.customBg = id;
+          data.settings.useYtThumbnailAsBg = false;
+          if ($('#set_ytThumbAsBg')) $('#set_ytThumbAsBg').checked = false;
+          await saveData();
+          applyCustomBg();
+          toast('Đã cập nhật hình nền.');
+        });
+        e.target.value = null;
+      });
+      on($('#btnClearBg'), 'click', async () => {
+        data.settings.customBg = '';
+        data.settings.useYtThumbnailAsBg = false;
+        if ($('#set_ytThumbAsBg')) $('#set_ytThumbAsBg').checked = false;
+        await saveData();
+        applyCustomBg();
+        toast('Đã xóa hình nền tùy chỉnh.');
+      });
+
+      on($('#btnAddTask'), 'click', addTask);
+      on($('#newTaskInput'), 'keydown', (e) => { if (e.key === 'Enter') addTask(); });
+      on($('#btnClearDoneTasks'), 'click', clearDoneTasks);
+
+      // YouTube Controls
+      on($('#btnToggleYtSound'), 'click', toggleYtSound);
+      on($('#btnHeaderYtToggle'), 'click', toggleYtSound);
+      on($('#btnQuickYtToggle'), 'click', toggleYtSound);
+      on($('#btnQuickYtMute'), 'click', toggleYtMute);
+      on($('#btnHeaderYtMenu'), 'click', (e) => { e.stopPropagation(); toggleYtPopover(); });
+      on($('#btnToggleYtPreview'), 'click', () => setYtPreviewVisible(!ytPreviewVisible));
+      on($('#btnCloseYtDock'), 'click', () => setYtPreviewVisible(false));
+      on($('#btnEnableSound'), 'click', () => { ensureAudio(); unlockAudioChain(); });
+      on($('#ytSoundVolume'), 'input', (e) => setYoutubeVolume(e.target.value, { persist: true }));
+      on($('#quickYtVolume'), 'input', (e) => setYoutubeVolume(e.target.value, { persist: true }));
+      on($('#set_youtubeUrl'), 'input', handleYoutubeUrlInput);
+      on($('#set_youtubeUrl'), 'keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); applyYoutubeUrlChange(e.target.value, { autoPlay: true, sourceEl: e.target }); }
+      });
+      on($('#btnApplyYtUrl'), 'click', () => {
+        const inp = $('#set_youtubeUrl');
+        if (inp) applyYoutubeUrlChange(inp.value, { autoPlay: true, sourceEl: inp });
+      });
+      on($('#quickYtUrl'), 'keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); applyYoutubeUrlChange(e.target.value, { autoPlay: true, sourceEl: e.target }); }
+      });
+      on($('#btnQuickYtApply'), 'click', () => {
+        const inp = $('#quickYtUrl');
+        if (inp) applyYoutubeUrlChange(inp.value, { autoPlay: true, sourceEl: inp });
+      });
+      $$('.yt-preset-chip').forEach(chip => {
+        on(chip, 'click', () => {
+          const presetUrl = chip.dataset.ytUrl || '';
+          if (presetUrl) applyYoutubeUrlChange(presetUrl, { autoPlay: true });
+        });
+      });
+
+      // Navigation & Tabs
+      $$('.nav-btn[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.blur();
+          const view = btn.dataset.view;
+          const cur = data?.settings?.currentView || 'timer';
+          if (cur === view && view !== 'timer') switchView('timer');
+          else switchView(view);
+        });
+      });
+      $$('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tabId = btn.dataset.tab;
+          const parent = btn.closest('.modal-card');
+          if (!parent) return;
+          parent.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+          btn.classList.add('active');
+          parent.querySelectorAll('.tab-content').forEach(c => {
+            c.classList.remove('active');
+            c.style.display = 'none';
+          });
+          const activeContent = parent.querySelector(`#${tabId}`);
+          if (activeContent) {
+            activeContent.classList.add('active');
+            activeContent.style.display = 'flex';
+          }
+        });
+      });
+      $$('#timerPresetSelector button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          editingPreset = btn.dataset.presetTarget;
+          highlightPresetSelector();
+          loadEditingPresetFields();
+        });
+      });
+      $$('.presets button').forEach(button => {
+        button.addEventListener('click', (e) => {
+          const newPreset = e.currentTarget.dataset.preset;
+          const currentPreset = data.settings.preset;
+          if (!newPreset || newPreset === currentPreset) return;
+          if (timer.state !== 'idle') {
+            showConfirmModal(
+              'Xác nhận chuyển đổi',
+              `Bạn có chắc muốn chuyển sang Kiểu ${newPreset}? Thao tác này sẽ dừng và đặt lại phiên làm việc hiện tại.`,
+              async (confirmed) => {
+                if (confirmed) {
+                  await timer.reset();
+                  await timer.setPreset(newPreset);
+                  renderAll();
+                  toast(`Đã chuyển sang Kiểu ${newPreset}.`);
+                }
+              }
+            );
+          } else {
+            timer.setPreset(newPreset).then(() => {
+              renderAll();
+              toast(`Đã chuyển sang Kiểu ${newPreset}.`);
+            });
+          }
+        });
+      });
+
+      on($('#btnStart'), 'click', () => timer.start());
+      on($('#btnFinishFlow'), 'click', () => timer.finishFlowSession());
+      on($('#btnPause'), 'click', () => timer.pause());
+      on($('#btnResume'), 'click', () => timer.resume());
+      on($('#btnSkip'), 'click', () => timer.skip());
+      on($('#btnReset'), 'click', () => timer.reset());
+
+      // Keyboard Shortcuts & Outside Clicks
+      window.addEventListener('keydown', (e) => {
+        const target = e.target;
+        const tag = (target.tagName || '').toLowerCase();
+        const isTyping = ['input', 'textarea', 'select'].includes(tag) || target.isContentEditable;
+        const modalOpen = !!$('.modal.show');
+        if (e.code === 'Space' && !isTyping && !modalOpen) {
+          e.preventDefault();
+          if (timer.state === 'idle' || timer.state === 'paused') timer.start();
+          else timer.pause();
+        }
+        if ((e.key === 'n' || e.key === 'N') && !isTyping && !modalOpen) {
+          e.preventDefault();
+          timer.skip();
+        }
+        if (e.key === 'Escape') {
+          if ($('#modalSettings').classList.contains('show')) closeSettings();
+          $$('.modal').forEach(m => m.classList.remove('show'));
+          toggleYtPopover(false);
+          try { releaseFocus(); } catch(_) {}
+        }
+      });
+      $$('.modal').forEach(m => m.addEventListener('click', (ev) => {
+        if (ev.target === m) {
+          if (m.id === 'modalSettings') closeSettings();
+          else { m.classList.remove('show'); try { releaseFocus(); } catch(_) {} }
+        }
+      }));
+      window.addEventListener('resize', positionYtPopover);
+      window.addEventListener('click', (e) => {
+        if (!e.target.closest('#ytHeaderWrap')) toggleYtPopover(false);
+      });
+      window.addEventListener('beforeunload', () => {
+        timer.persistTimerState();
+        saveData();
+      });
+
+      // Draggable Zen Timer
+      const draggableElement = $('#draggableTimer');
+      if (draggableElement) {
+        let isDragging = false, offsetX = 0, offsetY = 0;
+        draggableElement.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          const rect = draggableElement.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+          draggableElement.style.transition = 'none';
+        });
+        document.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          const nx = Math.max(0, Math.min(e.clientX - offsetX, window.innerWidth - draggableElement.offsetWidth));
+          const ny = Math.max(0, Math.min(e.clientY - offsetY, window.innerHeight - draggableElement.offsetHeight));
+          draggableElement.style.left = nx + 'px';
+          draggableElement.style.top = ny + 'px';
+          draggableElement.style.bottom = 'auto';
+          draggableElement.style.right = 'auto';
+        });
+        document.addEventListener('mouseup', () => {
+          if (!isDragging) return;
+          isDragging = false;
+          draggableElement.style.transition = '';
+        });
+      }
+    }
+
+    // === Initialization ===
+    async function initializeApp() {
+      try {
+        await storageManager.initDB();
+        const [settings, topics, subtopics] = await Promise.all([
+          storageManager.getSettings(),
+          storageManager.getAll('topics'),
+          storageManager.getAll('subtopics')
+        ]);
+        let merged;
+        if (!settings) {
+          merged = JSON.parse(JSON.stringify(defaults));
+          await storageManager.updateSettings(merged.settings);
+        } else {
+          const map = {};
+          for (const t of topics) map[t.id] = { ...t, subtopics: [] };
+          for (const s of subtopics) map[s.topicId]?.subtopics.push(s);
+          merged = { version: defaults.version, settings, topics: Object.values(map) };
+        }
+        data = window.data = merged;
+        normalizeDataStructure(data);
+        if (data.settings && data.settings._needsSettingsSave) {
+          delete data.settings._needsSettingsSave;
+          await storageManager.updateSettings(data.settings);
+        }
+
+        if (data.settings && !data.settings._youtubePresetInited) {
+          if (!data.settings.youtubeUrl) data.settings.youtubeUrl = defaults.settings.youtubeUrl;
+          data.settings._youtubePresetInited = true;
+          await storageManager.updateSettings(data.settings);
+        }
+
+        await ensureValidSelection();
+        const curTopic = getCurrentTopic();
+        if (curTopic && curTopic.timerState && curTopic.timerState.state !== 'idle') {
+          const isActiveRun = ['work', 'break', 'long_break'].includes(curTopic.timerState.state);
+          timer.state = isActiveRun ? 'paused' : curTopic.timerState.state;
+          timer.prevState = isActiveRun ? curTopic.timerState.state : (curTopic.timerState.prevState || null);
+          timer.remaining = curTopic.timerState.remaining || 0;
+          timer.segmentTotal = curTopic.timerState.segmentTotal || 0;
+          timer.cycleIndex = curTopic.timerState.cycleIndex || 0;
+        }
+        renderAll();
+        bindEvents();
+        sessionYoutubeUrl = data.settings.youtubeUrl || '';
+        const quickEl = $('#quickYtUrl');
+        if (quickEl) quickEl.value = sessionYoutubeUrl;
+        syncYtUI();
+        await updateYouTubePlayer({ autoplay: false });
+      } catch (err) {
+        console.error('Initialization error:', err);
+        toast(`Lỗi khởi tạo: ${err.message}`);
+      }
+    }
+
+    initializeApp();
+  </script>
+</body>
+</html>
