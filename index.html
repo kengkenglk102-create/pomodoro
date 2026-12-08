@@ -650,8 +650,10 @@
       transition: opacity 0.2s ease;
     }
     #youtube-player-dock.yt-dock-hidden {
-      left: -400px;
-      bottom: 16px;
+      left: -400px !important;
+      top: auto !important;
+      bottom: 16px !important;
+      right: auto !important;
       width: 240px;
       height: 135px;
       opacity: 0;
@@ -665,11 +667,17 @@
     }
     #youtube-player-dock.yt-dock-hidden .yt-dock-bar { display: none; }
     #youtube-player-dock.yt-dock-visible { left: 76px; bottom: 16px; opacity: 1; pointer-events: auto; z-index: 1500; }
+    #youtube-player-dock.is-dragging { transition: none; }
+    #youtube-player-dock.is-dragging #youtube-player-container { pointer-events: none; }
     .yt-dock-bar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--text);
       border-bottom: 1px solid var(--border-subtle);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
     }
+    #youtube-player-dock.is-dragging .yt-dock-bar { cursor: grabbing; }
     #youtube-player-container { width: 100%; aspect-ratio: 16 / 9; background: transparent; position: relative; overflow: hidden; }
     #youtube-player-dock.yt-dock-visible #youtube-player-container { background: #000; }
     #youtube-player-container iframe { width: 100% !important; height: 100% !important; border: 0; display: block; }
@@ -1836,6 +1844,21 @@
         requestAnimationFrame(positionYtPopover);
       }
     }
+    function clampYtDockPosition() {
+      const dock = document.getElementById('youtube-player-dock');
+      if (!dock || !ytPreviewVisible || !dock._savedPos) return;
+      const w = dock.offsetWidth || 280;
+      const h = dock.offsetHeight || 190;
+      const maxX = Math.max(8, window.innerWidth - w - 8);
+      const maxY = Math.max(8, window.innerHeight - h - 8);
+      const nx = Math.max(8, Math.min(dock._savedPos.left, maxX));
+      const ny = Math.max(8, Math.min(dock._savedPos.top, maxY));
+      dock._savedPos = { left: nx, top: ny };
+      dock.style.left = `${Math.round(nx)}px`;
+      dock.style.top = `${Math.round(ny)}px`;
+      dock.style.bottom = 'auto';
+      dock.style.right = 'auto';
+    }
     function setYtPreviewVisible(visible) {
       ytPreviewVisible = !!visible;
       const dock = document.getElementById('youtube-player-dock');
@@ -1843,6 +1866,11 @@
       if (dock) {
         dock.classList.toggle('yt-dock-visible', ytPreviewVisible);
         dock.classList.toggle('yt-dock-hidden', !ytPreviewVisible);
+        if (ytPreviewVisible) {
+          if (dock._savedPos) requestAnimationFrame(clampYtDockPosition);
+        } else {
+          dock.classList.remove('is-dragging');
+        }
       }
       if (btn) {
         btn.classList.toggle('acc', ytPreviewVisible);
@@ -3447,7 +3475,10 @@
           else { m.classList.remove('show'); try { releaseFocus(); } catch(_) {} }
         }
       }));
-      window.addEventListener('resize', positionYtPopover);
+      window.addEventListener('resize', () => {
+        positionYtPopover();
+        clampYtDockPosition();
+      });
       window.addEventListener('click', (e) => {
         if (!e.target.closest('#ytHeaderWrap')) toggleYtPopover(false);
       });
@@ -3481,6 +3512,48 @@
           isDragging = false;
           draggableElement.style.transition = '';
         });
+      }
+
+      // Draggable YouTube Mini Player Dock
+      const ytDock = $('#youtube-player-dock');
+      const ytDockBar = ytDock ? ytDock.querySelector('.yt-dock-bar') : null;
+      if (ytDock && ytDockBar) {
+        let ytDragging = false, ytOffX = 0, ytOffY = 0;
+        const startYtDrag = (clientX, clientY) => {
+          const rect = ytDock.getBoundingClientRect();
+          ytDragging = true;
+          ytOffX = clientX - rect.left;
+          ytOffY = clientY - rect.top;
+          ytDock.classList.add('is-dragging');
+        };
+        const moveYtDrag = (clientX, clientY) => {
+          if (!ytDragging) return;
+          const maxX = Math.max(8, window.innerWidth - ytDock.offsetWidth - 8);
+          const maxY = Math.max(8, window.innerHeight - ytDock.offsetHeight - 8);
+          const nx = Math.max(8, Math.min(clientX - ytOffX, maxX));
+          const ny = Math.max(8, Math.min(clientY - ytOffY, maxY));
+          ytDock._savedPos = { left: nx, top: ny };
+          ytDock.style.left = `${Math.round(nx)}px`;
+          ytDock.style.top = `${Math.round(ny)}px`;
+          ytDock.style.bottom = 'auto';
+          ytDock.style.right = 'auto';
+        };
+        const endYtDrag = () => {
+          if (!ytDragging) return;
+          ytDragging = false;
+          ytDock.classList.remove('is-dragging');
+        };
+        ytDockBar.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 || e.target.closest('button, a, input')) return;
+          e.preventDefault();
+          startYtDrag(e.clientX, e.clientY);
+          try { ytDockBar.setPointerCapture(e.pointerId); } catch(_) {}
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (ytDragging) moveYtDrag(e.clientX, e.clientY);
+        });
+        window.addEventListener('pointerup', endYtDrag);
+        window.addEventListener('pointercancel', endYtDrag);
       }
     }
 
